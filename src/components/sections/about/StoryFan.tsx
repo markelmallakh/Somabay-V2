@@ -25,12 +25,14 @@ export function StoryFan({ title, paragraph, photos, children }: StoryFanProps) 
   const scope = useGsap<HTMLDivElement>(({ scope, reducedMotion }) => {
     if (reducedMotion) return;
 
+    // The title sits right under the hero, so it rises in as the page opens rather than waiting
+    // for a scroll (which left a blank band under the hero).
     gsap.from("[data-story-title]", {
       y: 40,
       opacity: 0,
       duration: 1.2,
+      delay: 0.35,
       ease: "expo.out",
-      scrollTrigger: { trigger: scope, start: "top 80%", once: true },
     });
 
     // The photos fan out: they start as one small deck in the middle, the side photos tucked
