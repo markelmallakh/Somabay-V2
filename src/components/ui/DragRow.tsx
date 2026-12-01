@@ -112,7 +112,11 @@ export function DragRow({
             aria-hidden
             className={cn("relative h-0.5 flex-1", tone === "dark" ? "bg-white/20" : "bg-line")}
           >
-            <span ref={rail} className="absolute inset-y-0 bg-deep" />
+            <span
+              ref={rail}
+              // On dark sections the lit part is turquoise; dark turquoise would vanish there.
+              className={cn("absolute inset-y-0", tone === "dark" ? "bg-aqua" : "bg-deep")}
+            />
           </div>
           <CarouselArrows
             canBack

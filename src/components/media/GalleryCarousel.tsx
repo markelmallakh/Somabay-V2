@@ -146,7 +146,10 @@ export function GalleryCarousel({
           )}
         >
           <span
-            className="absolute inset-y-0 bg-deep transition-[left] duration-700 ease-out-expo"
+            className={cn(
+              "absolute inset-y-0 transition-[left] duration-700 ease-out-expo",
+              tone === "dark" ? "bg-aqua" : "bg-deep",
+            )}
             style={{ left: `${(active / count) * 100}%`, width: `${100 / count}%` }}
           />
         </div>
