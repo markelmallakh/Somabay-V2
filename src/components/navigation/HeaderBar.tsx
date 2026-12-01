@@ -436,7 +436,7 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
             opens the menu straight into that section. Folds away with the desktop tabs on scroll. */}
         <div
           className={cn(
-            "mx-auto flex max-w-[calc(100%-2*var(--spacing-gutter))] justify-between gap-3 border-t border-current/15 transition-[height,opacity] duration-500 ease-in-out lg:hidden",
+            "mx-auto flex max-w-[calc(100%-2*var(--spacing-gutter))] justify-between gap-3 border-t border-current/15 transition-[height,opacity] duration-500 ease-in-out sm:justify-center sm:gap-10 lg:hidden",
             showTabs ? "h-(--header-tabs) opacity-100" : "pointer-events-none h-0 opacity-0",
           )}
         >
