@@ -33,7 +33,7 @@ const roll = {
 const STEP = 6;
 
 /**
- * Milestones over one fixed background image. The year is set very large and rolls in character
+ * Milestones over one background image. The year is set very large and rolls in character
  * by character; the title and story sit beside it. Along the bottom runs the timeline: a line
  * with a stop per milestone, already drawn up to the current one, and drawing on towards the next
  * while the section is on screen. When it arrives, the next milestone rolls in. It never takes
@@ -92,8 +92,8 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
     >
       <style>{`@keyframes somabay-milestone{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
 
-      {/* One fixed image behind the whole section (it stays put while the page moves). */}
-      <div aria-hidden className="fixed inset-0 -z-20">
+      {/* One image behind the whole section, scrolling with it (no fixed backgrounds in V2). */}
+      <div aria-hidden className="absolute inset-0 -z-20">
         <ResponsiveImage asset={image} sizes="100vw" quality={85} fill />
       </div>
       <div
@@ -168,8 +168,8 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
             </div>
           </div>
 
-          {/* The timeline. */}
-          <div className="flex items-end gap-6 lg:gap-10">
+          {/* The timeline; the arrows are centred on its line (7.5px down), not on the years. */}
+          <div className="flex items-start gap-6 lg:gap-10">
             <div className="relative min-w-0 flex-1">
               {/* Base line, the part already travelled, and the part drawing on. */}
               <div aria-hidden className="absolute inset-x-0 top-[0.4375rem] h-px bg-white/25" />
@@ -182,7 +182,7 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
                 key={`progress-${active}`}
                 aria-hidden
                 className={cn(
-                  "absolute top-[0.4375rem] h-px origin-left bg-sun",
+                  "absolute top-[0.4375rem] h-px origin-left bg-aqua",
                   active === last && "opacity-0",
                 )}
                 style={{
@@ -229,15 +229,18 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
                               : "items-center",
                         )}
                       >
+                        {/* Every dot is solid, so the line stops cleanly at its edge: white once
+                            passed, a dark centre with a soft white ring ahead, and the current one
+                            turquoise with a crisp white ring (the turquoise line draws on from it). */}
                         <span
                           aria-hidden
                           className={cn(
-                            "size-3.5 rounded-full border transition-[background-color,border-color,scale,box-shadow] duration-700 ease-out-expo",
+                            "relative size-3.5 rounded-full border-2 transition-[background-color,border-color,scale] duration-700 ease-out-expo",
                             selected
-                              ? "scale-125 border-deep bg-deep shadow-[0_0_0_6px_rgb(0_178_186/0.3)]"
+                              ? "scale-[1.3] border-white bg-aqua"
                               : passed
                                 ? "border-white bg-white"
-                                : "border-white/60 bg-black/30 group-hover:border-white",
+                                : "border-white/55 bg-[#1d1f22] group-hover:border-white",
                           )}
                         />
                         <span
@@ -259,7 +262,7 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
               </ol>
             </div>
 
-            <div className="hidden shrink-0 gap-2 lg:flex">
+            <div className="-mt-[14.5px] hidden shrink-0 gap-2 lg:flex">
               <button type="button" onClick={() => goTo(active - 1)} className={glassArrow}>
                 <span className="sr-only">Previous milestone</span>
                 <Icon name="arrow-right" className="size-5 rotate-180" />

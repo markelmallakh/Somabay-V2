@@ -8,7 +8,7 @@ import { DragRow } from "@/components/ui/DragRow";
 import { Dialog } from "@/components/ui/Dialog";
 import { DrawerSteppers } from "@/components/ui/DrawerSteppers";
 import { Icon } from "@/components/ui/Icon";
-import { CardActionBar } from "@/components/ui/PhotoCard";
+import { PhotoTile } from "@/components/directory/VenueTile";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
 /** Monogram letters, ignoring honorifics such as "Mr.". */
@@ -42,7 +42,7 @@ export function LeadershipGrid({
 
   return (
     <>
-      <DragRow label={label} className="gap-2" phoneCards="half">
+      <DragRow label={label} className="gap-2" phoneCards="half" bleed={!fit}>
         {leaders.map((leader, index) => (
           <li
             key={leader.name}
@@ -52,41 +52,28 @@ export function LeadershipGrid({
             )}
             style={fit ? ({ "--n": leaders.length } as CSSProperties) : undefined}
           >
-            <button
-              type="button"
-              onClick={() => setOpen(index)}
-              aria-label={`${leader.name}, ${leader.role}: read biography`}
-              className="group relative isolate flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-md text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
-            >
-              {leader.portrait ? (
-                <ResponsiveImage
-                  asset={leader.portrait}
-                  sizes={
-                    fit
-                      ? "(min-width: 1024px) 31vw, (min-width: 768px) 22rem, 78vw"
-                      : "(min-width: 768px) 22rem, 78vw"
-                  }
-                  fill
-                  className="-z-10 transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.05]"
-                />
-              ) : (
+            {/* The site's photo tile (as on the Marina, Dining and the neighborhoods): the role in
+                small capitals over the name; it opens the biography drawer. */}
+            <PhotoTile
+              image={leader.portrait}
+              placeholder={
                 <span
                   aria-hidden
-                  className="absolute inset-0 -z-10 grid place-items-center bg-[linear-gradient(160deg,var(--color-turquoise)_0%,var(--color-turquoise-160)_100%)] font-serif text-[clamp(4rem,3rem+4vw,7rem)] text-white/15 transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.05]"
+                  className="absolute inset-0 grid place-items-center bg-[linear-gradient(160deg,var(--color-turquoise)_0%,var(--color-turquoise-160)_100%)] font-serif text-[clamp(4rem,3rem+4vw,7rem)] text-white/15"
                 >
                   {initials(leader.name)}
                 </span>
-              )}
-              <span
-                aria-hidden
-                className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0)_40%,rgb(0_0_0/0.25)_65%,rgb(0_0_0/0.7)_100%)]"
-              />
-              <span className="flex flex-col gap-1 px-4 pb-3.5 sm:px-5 sm:pb-4">
-                <span className="font-serif text-heading-6 leading-tight">{leader.name}</span>
-                <span className="text-body-sm text-white/75">{leader.role}</span>
-              </span>
-              <CardActionBar label="Read bio" className="px-4 py-3 sm:px-5 sm:py-3.5" />
-            </button>
+              }
+              kicker={leader.role}
+              title={leader.name}
+              sizes={
+                fit
+                  ? "(min-width: 1024px) 31vw, (min-width: 768px) 22rem, 78vw"
+                  : "(min-width: 768px) 22rem, 78vw"
+              }
+              onClick={() => setOpen(index)}
+              label={`${leader.name}, ${leader.role}: read biography`}
+            />
           </li>
         ))}
       </DragRow>
@@ -167,7 +154,7 @@ function LeaderDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="wave absolute top-5 right-5 z-20 grid size-12 place-items-center rounded-md bg-white text-ink shadow-[0_8px_24px_rgb(15_30_53/0.12)] transition-colors duration-500 hover:text-white md:hidden"
+              className="wave absolute top-5 right-5 z-20 grid size-12 place-items-center rounded-full bg-white text-ink shadow-[0_8px_24px_rgb(15_30_53/0.12)] transition-colors duration-500 hover:text-white md:hidden"
               aria-label="Close"
             >
               <Icon name="close" className="size-5" />

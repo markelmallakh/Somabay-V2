@@ -1,6 +1,5 @@
 "use client";
 
-import { ResultCount } from "@/components/ui/ResultCount";
 import { useState } from "react";
 import type { Venue } from "@/content/dining";
 import { cn } from "@/lib/utils";
@@ -8,7 +7,7 @@ import { filterChipClass } from "@/components/ui/filterChip";
 import { m } from "framer-motion";
 import { easeOutExpo } from "@/components/animations/easing";
 import { DetailDrawer } from "@/components/directory/DetailDrawer";
-import { PhotoCard } from "@/components/ui/PhotoCard";
+import { VENUE_ROW, VENUE_TILE_WIDTH, VenueTile } from "@/components/directory/VenueTile";
 import { Icon } from "@/components/ui/Icon";
 
 type DiningFinderProps = {
@@ -86,39 +85,36 @@ export function DiningFinder({ venues, categories }: DiningFinderProps) {
             );
           })}
         </div>
-        <label className="group/search relative flex min-h-10 items-center gap-3 border-b border-line lg:w-72">
-          <Icon name="search" className="size-4.5 text-slate" />
+        {/* The search as a white pill matching the filters: a turquoise ring when it has focus,
+            and a round clear button once something is typed. */}
+        <label className="relative flex h-10 items-center gap-2.5 rounded-full border border-line bg-white pr-1.5 pl-4 transition-[border-color,box-shadow] duration-500 ease-out-expo focus-within:border-aqua focus-within:shadow-[0_0_0_4px_rgb(0_178_186/0.14)] hover:border-ink/30 lg:w-80">
+          <Icon name="search" className="size-4 text-slate" />
           <span className="sr-only">Search restaurants</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name or cuisine"
-            className="w-full bg-transparent text-body-sm outline-none placeholder:text-mist [&::-webkit-search-cancel-button]:hidden"
+            className="h-full w-full min-w-0 bg-transparent text-[0.8125rem] text-ink outline-none placeholder:text-slate/70 [&::-webkit-search-cancel-button]:hidden"
           />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear search"
-              className="grid size-6 shrink-0 place-items-center rounded-full text-slate transition-colors hover:bg-sand-200 hover:text-ink"
-            >
-              <Icon name="close" className="size-3.5" />
-            </button>
-          ) : null}
-          <span
-            aria-hidden
-            className="absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-deep transition-transform duration-700 ease-out-expo group-focus-within/search:scale-x-100"
-          />
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+            tabIndex={query ? undefined : -1}
+            aria-hidden={query ? undefined : true}
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-full bg-sand-100 text-ink transition-[opacity,scale,background-color] duration-300 ease-out-expo hover:bg-sand-200",
+              query ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0",
+            )}
+          >
+            <Icon name="close" className="size-3.5" />
+          </button>
         </label>
       </div>
-      <ResultCount
-        count={visible.length}
-        label={visible.length === 1 ? "venue" : "venues"}
-        className="mt-6 sm:mt-8"
-      />
-      {/* Two to a row on phones too (compact cards), three on large screens. */}
-      <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-6 lg:grid-cols-3">
+      {/* The Marina's venue tiles: two to a row on phones, three from tablets up, with
+          a short last row centred. */}
+      <ul className={cn("mt-6 sm:mt-8", VENUE_ROW)}>
         {visible.map((venue, index) => (
           // Every card rises in whenever the results change, so a filter or search never shows
           // an empty grid waiting for a scroll.
@@ -127,19 +123,9 @@ export function DiningFinder({ venues, categories }: DiningFinderProps) {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: easeOutExpo, delay: Math.min(index, 6) * 0.06 }}
+            className={cn("flex", VENUE_TILE_WIDTH)}
           >
-            {/* The Marina shop card: the photo fills it, the type as a badge, the name at the foot
-                and the turquoise bar flooding up on hover; it opens the venue's drawer. */}
-            <PhotoCard
-              onClick={() => setOpen(venues.indexOf(venue))}
-              image={venue.images[0]}
-              sizes="(min-width: 1024px) 30vw, 50vw"
-              tag={venue.chip}
-              title={venue.title}
-              action="View details"
-              size="compact"
-              className="aspect-[3/4] sm:aspect-[400/520]"
-            />
+            <VenueTile item={venue} onOpen={() => setOpen(venues.indexOf(venue))} />
           </m.li>
         ))}
       </ul>

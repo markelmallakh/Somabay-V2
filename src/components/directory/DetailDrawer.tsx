@@ -54,14 +54,15 @@ export function DetailDrawer({ items, index, onClose, onNavigate }: DetailDrawer
                 images={item.images}
                 sizes="(min-width: 832px) 832px, 100vw"
                 label={`${item.title} photos`}
-                // Shorter on wide screens, and never more than about a third of the screen, so the details
-                // below fit without scrolling where possible.
-                className="aspect-[16/10] md:aspect-auto md:h-[min(34svh,24rem)]"
+                // On wide screens about 44% of the screen tall (30rem at most), so the details below
+                // still fit where possible; bullets show where the gallery has more photos.
+                dots
+                className="aspect-[4/3] md:aspect-auto md:h-[min(44svh,30rem)]"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="wave absolute top-5 left-5 z-20 grid size-12 place-items-center rounded-md bg-white text-ink shadow-float transition-colors duration-500 hover:text-white md:hidden"
+                className="wave absolute top-5 left-5 z-20 grid size-12 place-items-center rounded-full bg-white text-ink shadow-float transition-colors duration-500 hover:text-white md:hidden"
                 aria-label="Close"
               >
                 <Icon name="close" className="size-5" />
@@ -159,43 +160,46 @@ export function DetailDrawer({ items, index, onClose, onNavigate }: DetailDrawer
                 </div>
               ) : null}
 
-              <div
-                data-drawer-item
-                style={stagger(5)}
-                className="mt-auto flex flex-col gap-6 border-t border-line pt-6 md:flex-row md:items-center md:justify-between"
-              >
-                <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 text-body-sm text-slate">
-                  {item.hours ? (
-                    <li className="flex items-center gap-2">
-                      <Icon name="clock-solid" className="size-4.5 text-turquoise" />
-                      {item.hours}
-                    </li>
-                  ) : null}
-                  {item.phones?.map((phone) => (
-                    <li key={phone}>
-                      <a
-                        href={`tel:${phone.replace(/\s/g, "")}`}
-                        className="flex items-center gap-2 hover:text-ink"
-                      >
-                        <Icon name="phone-solid" className="size-4.5 text-turquoise" />
-                        {phone}
-                      </a>
-                    </li>
-                  ))}
-                  {item.infoLink ? (
-                    <li>
-                      <SmartLink
-                        href={item.infoLink.href}
-                        external={item.infoLink.external}
-                        className="flex items-center gap-2 font-semibold tracking-label text-ink uppercase hover:text-lagoon"
-                      >
-                        <Icon name="directions-solid" className="size-4.5 text-turquoise" />
-                        {item.infoLink.label}
-                      </SmartLink>
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
+              {/* Hours, phones and directions; left out (with its rule) when there are none. */}
+              {item.hours || item.phones?.length || item.infoLink ? (
+                <div
+                  data-drawer-item
+                  style={stagger(5)}
+                  className="mt-auto flex flex-col gap-6 border-t border-line pt-6 md:flex-row md:items-center md:justify-between"
+                >
+                  <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 text-body-sm text-slate">
+                    {item.hours ? (
+                      <li className="flex items-center gap-2">
+                        <Icon name="clock-solid" className="size-4.5 text-turquoise" />
+                        {item.hours}
+                      </li>
+                    ) : null}
+                    {item.phones?.map((phone) => (
+                      <li key={phone}>
+                        <a
+                          href={`tel:${phone.replace(/\s/g, "")}`}
+                          className="flex items-center gap-2 hover:text-ink"
+                        >
+                          <Icon name="phone-solid" className="size-4.5 text-turquoise" />
+                          {phone}
+                        </a>
+                      </li>
+                    ))}
+                    {item.infoLink ? (
+                      <li>
+                        <SmartLink
+                          href={item.infoLink.href}
+                          external={item.infoLink.external}
+                          className="flex items-center gap-2 font-semibold tracking-label text-ink uppercase hover:text-lagoon"
+                        >
+                          <Icon name="directions-solid" className="size-4.5 text-turquoise" />
+                          {item.infoLink.label}
+                        </SmartLink>
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </article>
         ) : null}

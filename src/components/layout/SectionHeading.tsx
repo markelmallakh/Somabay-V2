@@ -9,7 +9,8 @@ type SectionHeadingProps = {
   description?: ReactNode;
   align?: "start" | "center";
   as?: "h1" | "h2" | "h3";
-  size?: "h1" | "h2";
+  /** `h2-sm`: a step under the usual section title (about 50px instead of 60px on laptops). */
+  size?: "h1" | "h2" | "h2-sm";
   id?: string;
   className?: string;
   /** Muted text colour for the eyebrow/description; defaults to the inherited colour. */
@@ -44,7 +45,16 @@ export function SectionHeading({
         className={cn("flex flex-col items-center gap-2.5 lg:gap-3", !centered && "sm:items-start")}
       >
         {eyebrow ? <Eyebrow tone={tone === "light" ? "dark" : undefined}>{eyebrow}</Eyebrow> : null}
-        <Heading id={id} className={size === "h1" ? "text-heading-1" : "text-heading-2"}>
+        <Heading
+          id={id}
+          className={
+            size === "h1"
+              ? "text-heading-1"
+              : size === "h2-sm"
+                ? "text-[clamp(1.75rem,1.3rem+2vw,3.125rem)] leading-[0.95]"
+                : "text-heading-2"
+          }
+        >
           {title}
         </Heading>
       </div>

@@ -363,7 +363,7 @@ export function ThingsToDoSection() {
           <button
             type="button"
             onClick={() => step(-1)}
-            className="grid size-11 place-items-center rounded-full border border-ink/15 transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white sm:size-12"
+            className="grid size-11 place-items-center rounded-md border border-ink/15 transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white sm:size-12"
           >
             <span className="sr-only">Previous activity</span>
             <Icon name="arrow-right" className="size-5 rotate-180" />
@@ -371,7 +371,7 @@ export function ThingsToDoSection() {
           <button
             type="button"
             onClick={() => step(1)}
-            className="grid size-11 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white sm:size-12"
+            className="grid size-11 place-items-center rounded-md border border-ink/15 text-ink transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white sm:size-12"
           >
             <span className="sr-only">Next activity</span>
             <Icon name="arrow-right" className="size-5" />

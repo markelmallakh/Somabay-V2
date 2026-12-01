@@ -34,6 +34,8 @@ type PlacesMapProps = {
    * name labels the pin.
    */
   popups?: Record<string, string>;
+  /** Every pin's name stays over it (instead of showing on hover), e.g. on phones. */
+  labels?: boolean;
 };
 
 /**
@@ -97,6 +99,7 @@ export function PlacesMap({
   insetRight = 0,
   phoneInsetTop = 0,
   popups,
+  labels = false,
 }: PlacesMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -179,8 +182,8 @@ export function PlacesMap({
             {
               direction: "top",
               offset: [0, -14],
-              className: "somabay-tooltip",
-              permanent: isOrigin,
+              className: labels ? "somabay-tooltip somabay-tooltip--label" : "somabay-tooltip",
+              permanent: isOrigin || labels,
             },
           )
           .addTo(layer.current);
@@ -253,7 +256,7 @@ export function PlacesMap({
       map.current = null;
       currentMarkers.clear();
     };
-  }, [places, origin, view, basemap, fitTight, insetRight, phoneInsetTop, popups]);
+  }, [places, origin, view, basemap, fitTight, insetRight, phoneInsetTop, popups, labels]);
 
   useEffect(() => {
     let cancelled = false;

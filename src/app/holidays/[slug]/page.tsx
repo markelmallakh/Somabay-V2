@@ -6,9 +6,7 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { ImageReveal } from "@/components/animations/ImageReveal";
 import { Reveal } from "@/components/animations/Reveal";
-import { PhotoSlider } from "@/components/media/PhotoSlider";
 import { Video } from "@/components/media/Video";
-import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { GuestReviews } from "@/components/sections/holidays/GuestReviews";
 import { HotelCard } from "@/components/sections/holidays/HotelCard";
 import { DragRow } from "@/components/ui/DragRow";
@@ -17,14 +15,15 @@ import { HotelFacilities } from "@/components/sections/holidays/HotelFacilities"
 import { HotelLocation } from "@/components/sections/holidays/HotelLocation";
 import { RoomsFinder } from "@/components/sections/holidays/RoomsFinder";
 import { BookingBar } from "@/components/sections/holidays/BookingBar";
-import { StarChip } from "@/components/sections/holidays/StarChip";
+import { HotelHero } from "@/components/sections/holidays/HotelHero";
+import { BookingCard } from "@/components/sections/holidays/BookingCard";
+import { HotelFilm } from "@/components/sections/holidays/HotelFilm";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { ContactCta } from "@/components/sections/shared/ContactCta";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { AmenityIcon } from "@/components/ui/AmenityIcon";
 import { routes } from "@/config/routes";
 import { getHotel, hotelPrice, hotels, placeholderReviews, stayLabels } from "@/content/hotels";
-import { PriceFrom } from "@/components/ui/PriceFrom";
 import { hotelPlaces } from "@/content/places";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -51,115 +50,73 @@ async function HotelContent({ params }: { params: PageProps<"/holidays/[slug]">[
 
   return (
     <>
-      <Section
-        spacing="none"
-        className="bg-sand-100 pt-[calc(var(--header-height)+1.5rem)] pb-section sm:pt-[calc(var(--header-height)+2.5rem)]"
-        aria-labelledby="page-title"
-      >
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: "Book Stay", href: routes.holidays },
-              { label: hotel.name, href: routes.hotel(hotel.slug) },
-            ]}
-            className="mb-5 sm:mb-8"
-          />
-          {/* The hotel's promise, set above the gallery. */}
-          <Reveal className="mb-6 sm:mb-8 lg:mb-10">
-            <ul className="flex flex-wrap gap-2">
-              {stayLabels(hotel).map((label) => (
-                <li key={label}>
-                  <Chip>{label}</Chip>
-                </li>
-              ))}
-            </ul>
-            <h1 id="page-title" className="mt-4 text-heading-2 sm:mt-5">
-              {hotel.name}
-              {hotel.stars ? (
-                <StarChip count={hotel.stars} className="relative -top-[0.2em] ml-3 align-middle" />
-              ) : null}
-            </h1>
-            <p className="mt-4 max-w-4xl text-lead text-ink sm:mt-6">{hotel.description}</p>
-          </Reveal>
-          <PhotoSlider images={hotel.gallery} label={hotel.name} />
-          <div className="mt-8 grid gap-8 sm:mt-12 sm:gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-6">
-            <aside className="lg:order-last lg:col-span-4 lg:col-start-9">
-              {/* Phones and tablets: one compact row, the price beside Book now (a sticky bar takes
-                  over once it scrolls away). Desktop: the sticky side panel. */}
-              <div
-                id="booking-box"
-                className="flex items-center justify-between gap-4 rounded-md bg-white p-4 lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:flex-col lg:items-stretch lg:gap-6 lg:p-8"
-              >
-                {/* The name, its stars and badges head the booking box (on phones the title
-                    is right above, so the box keeps to price and booking). */}
-                <div className="hidden flex-col gap-4 border-b border-ink/8 pb-6 lg:flex">
-                  <p className="font-serif text-heading-4 leading-[1.15]">
-                    {hotel.name}
-                    {hotel.stars ? (
-                      <StarChip
-                        count={hotel.stars}
-                        className="relative -top-[0.15em] ml-2.5 align-middle"
-                      />
-                    ) : null}
-                  </p>
-                  <ul className="flex flex-wrap gap-2">
-                    {stayLabels(hotel).map((label) => (
-                      <li key={label}>
-                        <Chip>{label}</Chip>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <PriceFrom amount={hotelPrice(hotel)} size="compact" className="lg:hidden" />
-                <PriceFrom amount={hotelPrice(hotel)} size="stacked" className="hidden lg:flex" />
-                {hotel.website ? (
-                  <Button
-                    href={hotel.website}
-                    external
-                    variant="primary"
-                    icon="arrow-up-right"
-                    className="self-auto lg:w-full"
-                  >
-                    Book now
-                  </Button>
-                ) : null}
+      {/* A full-screen slider: the hotel's film, then its photos. */}
+      <HotelHero
+        name={hotel.name}
+        stars={hotel.stars}
+        film={hotel.film}
+        images={hotel.gallery.length ? hotel.gallery : hotel.images}
+      />
+
+      {/* The booking card on the left, the overview and amenities on the right. */}
+      <Section tone="white" aria-label="Overview">
+        <Container className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-6">
+          {/* Desktop: the full booking card floats over the slider's foot (running past the first
+              screen) and stays sticky on the left until the overview and amenities end. */}
+          <aside className="relative z-10 lg:col-span-4 lg:-mt-[calc(var(--spacing-section)+10rem)]">
+            <BookingCard
+              id="booking-box"
+              name={hotel.name}
+              stars={hotel.stars}
+              labels={stayLabels(hotel)}
+              price={hotelPrice(hotel)}
+              href={hotel.website}
+            />
+            <BookingBar
+              targetId="booking-box"
+              name={hotel.name}
+              stars={hotel.stars}
+              badges={stayLabels(hotel)}
+              price={hotelPrice(hotel)}
+              href={hotel.website}
+            />
+          </aside>
+          <Reveal className="flex flex-col gap-10 lg:col-span-7 lg:col-start-6">
+            {/* Where the page sits, at the head of the content under the photos. */}
+            <Breadcrumbs
+              items={[
+                { label: "Book Stay", href: routes.holidays },
+                { label: hotel.name, href: routes.hotel(hotel.slug) },
+              ]}
+              className="-mb-4 sm:-mb-2"
+            />
+            {hotel.overview ? (
+              <div className="flex flex-col gap-4">
+                <Eyebrow>Overview</Eyebrow>
+                <p className="text-body-lg text-ink">{hotel.overview}</p>
               </div>
-              <BookingBar
-                targetId="booking-box"
-                name={hotel.name}
-                stars={hotel.stars}
-                badges={stayLabels(hotel)}
-                price={hotelPrice(hotel)}
-                href={hotel.website}
-              />
-            </aside>
-            <Reveal className="lg:col-span-7">
-              {hotel.overview ? (
-                <>
-                  <h2 className="text-heading-5">Overview</h2>
-                  <p className="mt-4 text-slate">{hotel.overview}</p>
-                </>
-              ) : null}
-              {hotel.amenities?.length ? (
-                <>
-                  <h2 className="mt-8 text-heading-5 sm:mt-10">
-                    {hotel.kind === "rental" ? "Services & Amenities" : "Hotel Amenities"}
-                  </h2>
-                  <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-5 sm:mt-5 sm:grid-cols-4 sm:gap-x-6 sm:gap-y-6 sm:pt-6">
-                    {hotel.amenities.map((amenity) => (
-                      <li
-                        key={amenity}
-                        className="flex flex-col items-start gap-2 text-body-sm text-ink"
-                      >
-                        <AmenityIcon amenity={amenity} className="size-5 text-turquoise" />
-                        {amenity}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-            </Reveal>
-          </div>
+            ) : null}
+            {hotel.amenities?.length ? (
+              // Every amenity in one pale panel: a two-tone icon beside its name, in an even grid
+              // of rows divided by hairlines.
+              <div className="rounded-media bg-sand-100 p-5 sm:p-8">
+                <h2 className="text-heading-5">
+                  {hotel.kind === "rental" ? "Services & Amenities" : "Hotel Amenities"}
+                </h2>
+                <ul className="mt-4 grid gap-x-8 sm:mt-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {hotel.amenities.map((amenity) => (
+                    <li
+                      key={amenity}
+                      className="flex items-center gap-3.5 border-t border-ink/10 py-3.5 text-body-sm text-ink sm:py-4"
+                    >
+                      <AmenityIcon amenity={amenity} tone="duo" className="size-8" />
+                      {amenity}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </Reveal>
         </Container>
       </Section>
 
@@ -168,19 +125,17 @@ async function HotelContent({ params }: { params: PageProps<"/holidays/[slug]">[
           items={hotel.facilities}
           label={`${hotel.name} ${hotel.kind === "rental" ? "services" : "facilities"}`}
           title={hotel.kind === "rental" ? `${hotel.name} Services` : undefined}
+          after={hotel.film ? <HotelFilm film={hotel.film} /> : undefined}
         />
       ) : null}
 
-      {hotel.film ? (
-        <Section
-          tone="white"
-          spacing="none"
-          className={hotel.facilities ? "py-section" : "pb-section"}
-        >
+      {/* Hotels without facilities: the film on its own. */}
+      {hotel.film && !hotel.facilities ? (
+        <Section tone="white" spacing="none" className="pb-section">
           <Container>
             <ImageReveal
               parallax={0}
-              className="relative aspect-[4/3] rounded-md sm:aspect-auto sm:h-[min(40rem,62svh)]"
+              className="relative aspect-[4/3] overflow-hidden rounded-media sm:aspect-auto sm:h-[min(40rem,62svh)]"
             >
               <div className="absolute inset-0">
                 <Video
@@ -247,7 +202,7 @@ async function HotelContent({ params }: { params: PageProps<"/holidays/[slug]">[
               ))}
           </DragRow>
         </Reveal>
-        <Container className="mt-8 flex justify-center sm:mt-10 lg:mt-12">
+        <Container className="mt-4 flex justify-center sm:mt-5">
           <Button href={routes.holidays} variant="outline" icon="arrow-up-right">
             Explore all stays
           </Button>

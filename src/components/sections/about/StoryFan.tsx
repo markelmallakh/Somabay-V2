@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { ImageAsset } from "@/types/media";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, SplitText } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
 type StoryFanProps = {
@@ -16,8 +17,8 @@ type StoryFanProps = {
 };
 
 /**
- * About story: the "Somabay Story" headline, three photos standing side by side that pop up one
- * after another, then the statement set large and centred, its words rising out of each line
+ * About story: the "Somabay Story" headline, three photos that fan out from a small deck in the
+ * middle to stand side by side as the row scrolls into view, then the statement set large and centred, its words rising out of each line
  * in a wave; it then holds in place while the figures under it rise to meet it.
  */
 export function StoryFan({ title, paragraph, photos, children }: StoryFanProps) {
@@ -32,16 +33,54 @@ export function StoryFan({ title, paragraph, photos, children }: StoryFanProps) 
       scrollTrigger: { trigger: scope, start: "top 80%", once: true },
     });
 
-    // The photos pop up one after another, fast.
-    gsap.from("[data-story-photo]", {
-      yPercent: 30,
-      scale: 0.9,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.12,
-      ease: "expo.out",
-      scrollTrigger: { trigger: "[data-story-photos]", start: "top 85%", once: true },
-    });
+    // The photos fan out: they start as one small deck in the middle, the side photos tucked
+    // behind the centre one and tilted, then spread to their places, growing and straightening
+    // as the row scrolls up into view (tied to the scroll, so it plays both ways).
+    const [left, middle, right] = gsap.utils.toArray<HTMLElement>("[data-story-photo]", scope);
+    if (left && middle && right) {
+      const fan = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: {
+          trigger: "[data-story-photos]",
+          start: "top 92%",
+          end: "center 58%",
+          scrub: 0.8,
+        },
+      });
+      fan
+        .fromTo(
+          middle,
+          { yPercent: 18, scale: 0.78, borderRadius: "2.75rem" },
+          { yPercent: 0, scale: 1, borderRadius: "1rem" },
+          0,
+        )
+        .fromTo(
+          left,
+          {
+            xPercent: 92,
+            yPercent: 24,
+            rotate: -9,
+            scale: 0.7,
+            borderRadius: "2.75rem",
+          },
+          { xPercent: 0, yPercent: 0, rotate: 0, scale: 1, borderRadius: "1rem" },
+          0,
+        )
+        .fromTo(
+          right,
+          {
+            xPercent: -92,
+            yPercent: 24,
+            rotate: 9,
+            scale: 0.7,
+            borderRadius: "2.75rem",
+          },
+          { xPercent: 0, yPercent: 0, rotate: 0, scale: 1, borderRadius: "1rem" },
+          0,
+        )
+        // The side photos fade in over the first part of the move, so the deck reads as one card.
+        .fromTo([left, right], { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0.02);
+    }
 
     // The statement: every word rises out of its line's mask, in a quick wave.
     const split = SplitText.create("[data-story-paragraph]", {
@@ -51,10 +90,11 @@ export function StoryFan({ title, paragraph, photos, children }: StoryFanProps) 
       onSplit(self) {
         return gsap.from(self.words, {
           yPercent: 110,
-          duration: 1.6,
-          stagger: 0.06,
+          // Quick, and as soon as it enters the screen, so it is read well before it leaves.
+          duration: 0.9,
+          stagger: 0.015,
           ease: "expo.out",
-          scrollTrigger: { trigger: "[data-story-paragraph]", start: "top 75%", once: true },
+          scrollTrigger: { trigger: "[data-story-paragraph]", start: "top 95%", once: true },
         });
       },
     });
@@ -69,11 +109,15 @@ export function StoryFan({ title, paragraph, photos, children }: StoryFanProps) 
 
       {/* The photos, standing side by side. */}
       <ul data-story-photos className="grid w-full grid-cols-3 gap-2 md:gap-4">
-        {photos.map((photo) => (
+        {photos.map((photo, index) => (
           <li
             key={photo.src}
             data-story-photo
-            className="relative aspect-[3/4] overflow-hidden rounded-md bg-turquoise-10"
+            className={cn(
+              "relative aspect-[3/4] overflow-hidden rounded-md bg-turquoise-10 will-change-transform",
+              // The centre photo sits on top while the side ones are tucked behind it.
+              index === 1 && "z-10",
+            )}
           >
             <ResponsiveImage
               asset={photo}

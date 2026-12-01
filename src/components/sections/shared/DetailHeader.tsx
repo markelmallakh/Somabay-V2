@@ -24,7 +24,7 @@ export function DetailHeader({ back, title, meta, image, path }: DetailHeaderPro
       <Container className="max-w-[78rem]">
         <Link
           href={back.href}
-          className="eyebrow inline-flex items-center gap-2 text-lagoon hover:text-ink"
+          className="eyebrow -my-3 inline-flex items-center gap-2 py-3 text-lagoon hover:text-ink"
         >
           <Icon name="chevron-left" className="size-4" />
           {back.label}

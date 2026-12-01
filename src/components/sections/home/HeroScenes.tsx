@@ -69,7 +69,7 @@ export function HeroScenes({ scenes }: HeroScenesProps) {
         aria-label="Scene"
         // Phones: a small pill centred at the foot of the hero; from `sm` the full-size toggle
         // bottom-left.
-        className="absolute bottom-5 left-1/2 z-20 grid w-32 -translate-x-1/2 grid-cols-2 rounded-full bg-white/15 p-0.5 text-body-xs font-medium text-white shadow-[0_8px_32px_rgb(0_0_0/0.2)] backdrop-blur-xl backdrop-saturate-150 sm:bottom-8 sm:left-site sm:w-48 sm:translate-x-0 sm:p-1 sm:text-body-md"
+        className="absolute bottom-5 left-1/2 z-20 grid w-36 -translate-x-1/2 grid-cols-2 rounded-full bg-white/15 p-0.5 text-body-xs font-medium text-white shadow-[0_8px_32px_rgb(0_0_0/0.2)] backdrop-blur-xl backdrop-saturate-150 sm:bottom-8 sm:left-site sm:w-48 sm:translate-x-0 sm:p-1 sm:text-body-md"
       >
         <span
           aria-hidden
@@ -88,7 +88,7 @@ export function HeroScenes({ scenes }: HeroScenesProps) {
               aria-checked={checked}
               onClick={() => select(scene.id)}
               className={cn(
-                "relative z-10 flex h-7 items-center justify-center gap-1 rounded-full px-2 transition-colors duration-500 sm:h-10 sm:px-3",
+                "relative z-10 flex h-9 items-center justify-center gap-1 rounded-full px-2 transition-colors duration-500 sm:h-10 sm:px-3",
                 checked ? "text-ink" : "text-white/90 hover:text-white",
               )}
             >

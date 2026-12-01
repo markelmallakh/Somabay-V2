@@ -36,7 +36,7 @@ export function AboutFilmSection() {
             type="button"
             onClick={() => setOpen(true)}
             aria-label={`Watch video: ${about.film.label}`}
-            className="wave absolute bottom-3 left-3 flex min-h-9 items-center gap-1.5 rounded-md bg-white px-3 py-2 text-body-xs leading-none font-medium tracking-label text-turquoise uppercase shadow-float transition-[color,scale] duration-500 ease-out-expo hover:scale-105 hover:text-white sm:bottom-6 sm:left-6 sm:min-h-0 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-body-sm"
+            className="wave absolute bottom-3 left-3 flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-body-xs leading-none font-medium tracking-[0.06em] text-navy uppercase shadow-float transition-colors duration-500 hover:text-white sm:bottom-6 sm:left-6 sm:min-h-12 sm:px-6"
           >
             <Icon name="play" className="size-3 sm:size-3.5" />
             Watch video

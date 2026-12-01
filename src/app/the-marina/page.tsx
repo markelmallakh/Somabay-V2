@@ -1,7 +1,7 @@
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { SectionHeading } from "@/components/layout/SectionHeading";
-import { GalleryCarousel } from "@/components/media/GalleryCarousel";
+import { GalleryGrid } from "@/components/media/GalleryGrid";
 import { ScrollExpandVideo } from "@/components/media/ScrollExpandVideo";
 import { BookingDrawerButton } from "@/components/forms/BookingDrawerButton";
 import { MarinaIntro } from "@/components/sections/marina/MarinaIntro";
@@ -10,7 +10,6 @@ import { ContactCta } from "@/components/sections/shared/ContactCta";
 import { FaqBlock } from "@/components/sections/shared/FaqBlock";
 import { HeroSequence } from "@/components/sections/shared/HeroSequence";
 import { MoreToExperience } from "@/components/sections/shared/MoreToExperience";
-import { HeadingRow } from "@/components/sections/things-to-do/HeadingRow";
 import { routes } from "@/config/routes";
 import { faqs } from "@/content/faqs";
 import {
@@ -67,6 +66,7 @@ export default function MarinaPage() {
         <ScrollExpandVideo
           id="boats-title"
           video={marinaBoatFilm}
+          surface="sand"
           eyebrow={boatStep.eyebrow}
           title={boatStep.title}
           description={boatStep.description}
@@ -83,16 +83,22 @@ export default function MarinaPage() {
           }
         />
       ) : null}
-      {/* The site's standard gallery: the heading, then the photo carousel with its arrows. */}
-      <Section tone="white" aria-labelledby="gallery-title" className="overflow-hidden">
+      {/* The gallery: the heading centred, then a grid of photos in mixed sizes; any photo opens
+          the full-screen viewer. */}
+      <Section tone="white" aria-labelledby="gallery-title">
         <Container>
-          <HeadingRow id="gallery-title" eyebrow="Gallery" title="Scenes From The Bay" />
+          <SectionHeading
+            id="gallery-title"
+            eyebrow="Gallery"
+            title="Scenes From The Bay"
+            align="center"
+          />
+          <GalleryGrid
+            images={marinaGallery}
+            label="The Marina gallery"
+            className="mt-8 sm:mt-12"
+          />
         </Container>
-        <GalleryCarousel
-          images={marinaGallery}
-          label="The Marina gallery"
-          className="mt-6 sm:mt-12"
-        />
       </Section>
       <MoreToExperience intro={moreToExperienceIntro} items={moreFromMarina} />
       <FaqBlock items={faqs.filter((item) => item.category !== "buying")} />

@@ -50,7 +50,7 @@ export function PriceFrom({ amount, size = "inline", tone = "light", className }
   }
 
   return (
-    <p className={cn("flex flex-col gap-0.5", className)}>
+    <p className={cn("flex shrink-0 flex-col gap-0.5 whitespace-nowrap", className)}>
       <span className={cn("text-body-2xs font-semibold tracking-[0.14em] uppercase", muted)}>
         Starting from
       </span>

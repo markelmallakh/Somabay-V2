@@ -31,19 +31,20 @@ export function HotelCard({ hotel, href, themeLabels }: HotelCardProps) {
     // off for this card), with the price and Book now along its foot.
     <article
       data-no-touch-hover
-      className="group relative isolate aspect-[10/12] overflow-hidden rounded-md bg-white"
+      className="group relative isolate aspect-[10/12] overflow-hidden rounded-card bg-white"
     >
       {/* The whole card opens the hotel page. */}
       <Link
         href={href}
         aria-label={`Explore ${hotel.name}`}
-        className="absolute inset-0 z-0 rounded-md outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-turquoise"
+        className="absolute inset-0 z-0 rounded-card outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-turquoise"
       />
 
-      {/* Photo: full card at rest, framed thumbnail on hover. */}
+      {/* Photo: full card at rest, framed thumbnail on hover; its corners stay concentric with the
+          card's (1.25rem card, 0.5rem inset, so 0.75rem). */}
       <div
         data-no-motion
-        className={`pointer-events-none absolute inset-0 overflow-hidden transition-[clip-path] [clip-path:inset(0_0_0_0_round_0.25rem)] ${ease} md:group-focus-within:[clip-path:inset(0.5rem_0.5rem_57%_0.5rem_round_0.25rem)] md:group-hover:[clip-path:inset(0.5rem_0.5rem_57%_0.5rem_round_0.25rem)]`}
+        className={`pointer-events-none absolute inset-0 overflow-hidden transition-[clip-path] [clip-path:inset(0_0_0_0_round_1.25rem)] ${ease} md:group-focus-within:[clip-path:inset(0.5rem_0.5rem_57%_0.5rem_round_0.75rem)] md:group-hover:[clip-path:inset(0.5rem_0.5rem_57%_0.5rem_round_0.75rem)]`}
       >
         <div
           className={`absolute inset-0 transition-transform ${ease} md:group-focus-within:-translate-y-[26%] md:group-hover:-translate-y-[26%]`}

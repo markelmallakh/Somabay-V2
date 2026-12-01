@@ -128,7 +128,7 @@ export function EventsCalendar({
         <button
           type="button"
           onClick={() => setSelected(null)}
-          className="wave absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-md bg-white text-ink shadow-float transition-colors duration-500 hover:text-white"
+          className="wave absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-white text-ink shadow-float transition-colors duration-500 hover:text-white"
           aria-label="Close preview"
         >
           <Icon name="close" className="size-4" />
@@ -183,19 +183,19 @@ export function EventsCalendar({
                 <span className="font-sans text-body-lg text-slate">{cursor.getUTCFullYear()}</span>
               </m.p>
             </AnimatePresence>
-            <div className="flex items-center gap-1 rounded-full border border-line p-1">
+            <div className="flex items-center gap-1 rounded-[1.25rem] border border-line p-1">
               <button
                 type="button"
                 onClick={() => shift(-1)}
                 aria-label="Previous month"
-                className="grid size-9 place-items-center rounded-full text-ink transition-colors duration-300 hover:bg-sand-100"
+                className="grid size-9 place-items-center rounded-md text-ink transition-colors duration-300 hover:bg-sand-100"
               >
                 <Icon name="chevron-left" className="size-4" />
               </button>
               <button
                 type="button"
                 onClick={goToday}
-                className="rounded-full px-4 py-2 text-body-xs font-semibold tracking-label uppercase transition-colors duration-300 hover:bg-sand-100"
+                className="rounded-md px-4 py-2 text-body-xs font-semibold tracking-label uppercase transition-colors duration-300 hover:bg-sand-100"
               >
                 Today
               </button>
@@ -203,7 +203,7 @@ export function EventsCalendar({
                 type="button"
                 onClick={() => shift(1)}
                 aria-label="Next month"
-                className="grid size-9 place-items-center rounded-full text-ink transition-colors duration-300 hover:bg-sand-100"
+                className="grid size-9 place-items-center rounded-md text-ink transition-colors duration-300 hover:bg-sand-100"
               >
                 <Icon name="chevron-right" className="size-4" />
               </button>

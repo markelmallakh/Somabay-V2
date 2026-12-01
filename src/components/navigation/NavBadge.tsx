@@ -5,7 +5,7 @@ export function NavBadge({ children, className }: { children: string; className?
   return (
     <span
       className={cn(
-        "ml-2 inline-flex shrink-0 items-center rounded-full bg-sun px-1.5 py-0.5 align-middle font-sans text-[0.5625rem] leading-none font-semibold tracking-[0.1em] text-ink uppercase",
+        "ml-2 inline-flex shrink-0 items-center rounded-full bg-sun px-1.5 py-0.5 align-middle font-sans text-[0.625rem] leading-none font-semibold tracking-[0.1em] text-ink uppercase",
         className,
       )}
     >

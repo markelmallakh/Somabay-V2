@@ -134,14 +134,18 @@ export function NeighborhoodOverview({
                 </SplitHeading>
               </div>
               {concept.description ? (
-                <div className="flex flex-col items-start gap-6 sm:gap-10 lg:col-span-8 lg:col-start-5">
+                // Phones: centred under the centred heading, buttons included.
+                <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:gap-10 sm:text-left lg:col-span-8 lg:col-start-5">
                   <FillText
                     text={concept.description}
                     className="font-sans text-[clamp(1.25rem,0.95rem+1.3vw,2.125rem)] leading-[1.35] tracking-[-0.01em] text-ink"
                   />
                   {/* Takes the visitor down to the register-interest form at the foot of the page. */}
-                  <Reveal delay={0.1} className="flex flex-wrap gap-3">
-                    <Button href="#register-interest" variant="primary">
+                  <Reveal
+                    delay={0.1}
+                    className="flex flex-wrap justify-center gap-3 sm:justify-start"
+                  >
+                    <Button href="#register-interest" variant="turquoise">
                       Request interest
                     </Button>
                     {/* DRAFT: the neighborhood brochures (PDF) have not been supplied yet, so the
@@ -220,7 +224,7 @@ function FillText({ text, className }: { text: string; className?: string }) {
               filter: "blur(0px)",
               stagger: 0.08,
               ease: "power3.out",
-              scrollTrigger: { trigger: scope, start: "top 88%", end: "bottom 62%", scrub: 0.9 },
+              scrollTrigger: { trigger: scope, start: "top 95%", end: "bottom 80%", scrub: 0.6 },
             },
           );
         },

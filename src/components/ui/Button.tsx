@@ -6,7 +6,16 @@ import { SmartLink } from "./SmartLink";
 /**
  * V2 call to action: a pill label paired with a round icon chip. On hover the pill and chip swap
  * colours together and the arrow slides out of the chip as a copy slides in from the other side.
- * The legacy variant names are kept so every page picks up the new look.
+ *
+ * Four looks only (the legacy variant names map onto them, so every page picks them up):
+ * - turquoise: the main action on light grounds (turns dark grey on hover);
+ * - dark (`primary`, `solid`, `dark`): a solid dark-grey pill, the second action on light grounds;
+ * - white (`light`, `solid-light`, `orange`): the action on photos and dark grounds;
+ * - outline (`outline`, `outline-light`, `glass`): a quiet bordered pill, always without the
+ *   icon chip (a solid chip beside a bordered pill is never used); on hover it fills with the
+ *   colour of its border (dark grey on light grounds, white on dark).
+ *
+ * Hovers: white → turquoise, turquoise → dark grey, dark grey → turquoise, outline → its border.
  */
 export type ButtonVariant =
   | "primary"
@@ -24,6 +33,9 @@ export type ButtonSize = "lg" | "md" | "sm";
 const base =
   "cta group/button relative inline-flex w-fit shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full font-sans font-medium uppercase tracking-[0.06em] transition-[scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
 
+/** Outline looks never carry the icon chip. */
+const chipless = new Set<ButtonVariant>(["outline", "outline-light", "glass"]);
+
 /** Shared timing for the pill and chip colour swap. */
 const swap = "transition-[background-color,color,border-color] duration-500 ease-in-out";
 
@@ -35,6 +47,9 @@ type Tone = { root: string; pill: string; chip: string };
  */
 const hover =
   "group-hover/button:border-aqua group-hover/button:bg-aqua group-hover/button:text-white group-focus-visible/button:border-aqua group-focus-visible/button:bg-aqua group-focus-visible/button:text-white";
+/** Outline looks on dark grounds fill white, the colour of their border. */
+const fillWhite =
+  "group-hover/button:border-white group-hover/button:bg-white group-hover/button:text-navy group-focus-visible/button:border-white group-focus-visible/button:bg-white group-focus-visible/button:text-navy";
 const chipHover =
   "group-hover/button:bg-aqua group-hover/button:text-white group-focus-visible/button:bg-aqua group-focus-visible/button:text-white";
 
@@ -53,28 +68,27 @@ const white: Tone = {
 const variants: Record<ButtonVariant, Tone> = {
   primary: navy,
   solid: navy,
-  dark: {
-    root: "",
-    pill: `border-navy-950 bg-navy-950 text-white ${hover}`,
-    chip: `bg-navy-950 text-white ${chipHover}`,
-  },
+  dark: navy,
   // Outline on light grounds; a caller's text colour also tints the pill's hairline.
   outline: {
     root: "text-navy",
-    pill: `border-current/25 bg-transparent ${hover}`,
-    chip: `bg-navy text-white ${chipHover}`,
+    // Hover: fills with the colour of its border (dark grey), the label turning white.
+    pill: "border-current/25 bg-transparent group-hover/button:border-navy group-hover/button:bg-navy group-hover/button:text-white group-focus-visible/button:border-navy group-focus-visible/button:bg-navy group-focus-visible/button:text-white",
+    chip: "",
   },
   light: white,
   "solid-light": white,
   "outline-light": {
     root: "text-white",
-    pill: `border-white/40 bg-transparent ${hover}`,
-    chip: `bg-white text-navy ${chipHover}`,
+    // Hover: fills white, the colour of its border, the label turning dark.
+    pill: `border-white/40 bg-transparent ${fillWhite}`,
+    chip: "",
   },
+  // Over photos: the outline on a soft glass, still without a chip.
   glass: {
     root: "text-white",
-    pill: `glass border-white/25 ${hover}`,
-    chip: `bg-white text-navy ${chipHover}`,
+    pill: `glass border-white/40 ${fillWhite}`,
+    chip: "",
   },
   // Brand turquoise at rest; on hover it turns dark grey (reads on white and on photos alike).
   turquoise: {
@@ -82,12 +96,8 @@ const variants: Record<ButtonVariant, Tone> = {
     pill: "border-aqua bg-aqua text-white group-hover/button:border-navy group-hover/button:bg-navy group-focus-visible/button:border-navy group-focus-visible/button:bg-navy",
     chip: "bg-aqua text-white group-hover/button:bg-navy group-focus-visible/button:bg-navy",
   },
-  // The light grey-blue accent, for dark surfaces.
-  orange: {
-    root: "",
-    pill: `border-frost bg-frost text-navy ${hover}`,
-    chip: `bg-frost text-navy ${chipHover}`,
-  },
+  // Legacy name: the white look.
+  orange: white,
 };
 
 /** Pill height and padding; the chip is a circle of the same height. */
@@ -159,7 +169,7 @@ function Content({
 }: Omit<CommonProps, "className">) {
   const tone = variants[variant];
   const dims = sizes[size];
-  const motion = icon ? slide(icon, iconPosition) : null;
+  const motion = icon && !chipless.has(variant) ? slide(icon, iconPosition) : null;
   const glyph =
     "absolute transition-transform duration-500 ease-in-out motion-reduce:transition-none";
   const chip =

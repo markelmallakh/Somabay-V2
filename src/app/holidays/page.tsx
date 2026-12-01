@@ -34,6 +34,7 @@ export default function HolidaysPage() {
     <>
       <PageHero
         variant="split"
+        height="half"
         eyebrow="Book Stay"
         title="Red Sea Holidays"
         description="From beachfront luxury and golf escapes to diving adventures and laid-back bay living, discover a stay that matches the way you want to experience Somabay."
@@ -45,6 +46,7 @@ export default function HolidaysPage() {
             heading={
               <SectionHeading
                 id="stays-title"
+                size="h2-sm"
                 eyebrow="Hotels & rentals"
                 title="Find your perfect stay"
               />

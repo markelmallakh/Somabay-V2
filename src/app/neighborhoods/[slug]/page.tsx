@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/animations/Reveal";
-import { GalleryCarousel } from "@/components/media/GalleryCarousel";
+import { GalleryGrid } from "@/components/media/GalleryGrid";
+import { SectionHeading } from "@/components/layout/SectionHeading";
 import { HeadingRow } from "@/components/sections/live/HeadingRow";
 import { PhoneEndCta } from "@/components/layout/HeadingRow";
 import { AmenitiesShowcase } from "@/components/sections/live/AmenitiesShowcase";
@@ -96,8 +97,9 @@ async function NeighborhoodContent({
         />
       </div>
       {/* Everything after the hero scrolls up over it, as one sheet with a soft shadow. */}
-      {/* The shade falls only upward onto the hero, never down onto the footer. */}
-      <div className="relative z-10 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-linear-to-t before:from-black/25 before:to-transparent">
+      {/* The shade falls only upward onto the hero, never down onto the footer. The pale ground
+          closes the hairline seams between sections (the hero film behind would show through). */}
+      <div className="relative z-10 bg-sand-100 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-linear-to-t before:from-black/25 before:to-transparent">
         {detail?.stats || detail?.concept ? (
           <NeighborhoodOverview
             id="concept-title"
@@ -136,25 +138,21 @@ async function NeighborhoodContent({
         {masterplan ? <UnitTypes name={item.name} /> : null}
 
         {item.gallery ? (
-          <section
-            aria-labelledby="gallery-title"
-            data-theme-surface="dark"
-            className="overflow-hidden bg-turquoise-160 py-section text-white"
-          >
+          // On the same pale grey-blue as the unit types above it.
+          <section aria-labelledby="gallery-title" className="bg-sand-100 py-section text-ink">
             <Container>
-              <HeadingRow
+              <SectionHeading
                 id="gallery-title"
                 eyebrow="Gallery"
-                tone="light"
                 title={`See ${item.name} From Every Angle`}
+                align="center"
+              />
+              <GalleryGrid
+                images={item.gallery}
+                label={`${item.name} gallery`}
+                className="mt-8 sm:mt-12"
               />
             </Container>
-            <GalleryCarousel
-              images={item.gallery}
-              label={`${item.name} gallery`}
-              tone="dark"
-              className="mt-6 sm:mt-10 lg:mt-12"
-            />
           </section>
         ) : null}
 

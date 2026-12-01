@@ -86,9 +86,9 @@ async function CareerContent({ params }: { params: PageProps<"/careers/[slug]">[
       {/* The close: apply by email to HR, with the CV attached. */}
       <Container>
         <div id="apply" className="scroll-mt-(--header-height)" />
-        {/* In the bullets' column, so the button lines up with the lists above. */}
+        {/* In the bullets' column, so the button lines up with the lists above; centred on phones. */}
         <Reveal className="mt-8 grid sm:mt-10 lg:grid-cols-12 lg:gap-6">
-          <div className="flex flex-col items-start gap-4 lg:col-span-7 lg:col-start-6">
+          <div className="flex flex-col items-start gap-4 max-sm:items-center max-sm:text-center lg:col-span-7 lg:col-start-6">
             <Button href={applyHref(job)} variant="primary" icon="arrow-up-right">
               Apply now
             </Button>

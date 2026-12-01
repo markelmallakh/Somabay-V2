@@ -29,12 +29,13 @@ export function MarinaIntro({ title, description }: MarinaIntroProps) {
         onSplit(self) {
           return gsap.from(self.words, {
             yPercent: 110,
-            duration: 1.6,
-            stagger: 0.06,
+            // Quick, and as soon as it enters, so it is read before it leaves.
+            duration: 0.9,
+            stagger: 0.015,
             ease: "expo.out",
             scrollTrigger: {
               trigger: paragraph,
-              start: "top 75%",
+              start: "top 95%",
               toggleActions: "play none none none",
             },
           });

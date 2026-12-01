@@ -17,6 +17,8 @@ export const mobilityIntro: SectionIntro = {
     "Four ways to get around the peninsula. Each one is simple, clean, and built for the way you live.",
 };
 
+// Each way to get around carries two photos (DRAFT pairing from the photos we have; to be
+// replaced as dedicated mobility photography arrives).
 export const mobilityOptions = [
   {
     title: "G-Ride",
@@ -25,6 +27,10 @@ export const mobilityOptions = [
     image: image(
       "/images/things-to-do/directory/hopper/02.webp",
       "A guest at the wheel of a Somabay golf car",
+    ),
+    secondImage: image(
+      "/images/things-to-do/directory/hopper/03.webp",
+      "Golf cars setting out from the Hopper station by the beach",
     ),
   },
   {
@@ -35,18 +41,30 @@ export const mobilityOptions = [
       "/images/things-to-do/directory/hopper/03.webp",
       "Riding out from the Hopper station by the beach",
     ),
+    secondImage: image(
+      "/images/things-to-do/directory/hopper/01.webp",
+      "Friends cycling along the promenade from the Hopper station",
+    ),
   },
   {
     title: "Soma Ride",
     description:
       "An on-demand ride service. Point-to-point transportation within Somabay, requested from your phone.",
     image: image("/images/facilities/mobility.webp", "A car arriving at a Somabay entrance court"),
+    secondImage: image(
+      "/images/facilities/somabay-limousine.webp",
+      "Somabay cars lined up by the palms",
+    ),
   },
   {
     title: "Somabay Limousine",
     description:
       "Premium private transportation. Airport transfers, special occasions, and comfortable journeys beyond the bay.",
     image: image("/images/facilities/somabay-limousine.webp", "Somabay cars ready for transfers"),
+    secondImage: image(
+      "/images/facilities/mobility.webp",
+      "A Somabay car arriving at an entrance court",
+    ),
   },
 ];
 

@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { offices } from "@/content/contact";
 import type { MapPlace } from "@/types/content";
 import { PlacesMap } from "@/components/map/PlacesMap";
+import { PhoneSheet } from "@/components/sections/live/PhoneSheet";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 const DESKTOP_VIEW = { lat: 30.22, lng: 32.48, zoom: 7.1 };
 const PHONE_VIEW = { lat: 29.3, lng: 32.6, zoom: 6.6 };
@@ -22,15 +25,22 @@ const ICON = {
 };
 
 /**
- * Both offices on one full-width map, each with an open card: its region and name, address,
- * working hours, phone and email, and a link to directions in Google Maps.
+ * Both offices on one full-width map, each with a card: its region and name, address, working
+ * hours, phone and email, and a link to directions in Google Maps. On desktop the card opens over
+ * the pin; on phones each pin carries the office's name and opens the card as a bottom sheet.
  */
 const PHONE = "(max-width: 639px)";
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(PHONE);
+/** Below this width a pin opens a bottom sheet (the width `PhoneSheet` shows at). */
+const SHEET = "(max-width: 767px)";
+const watch = (media: string) => (onChange: () => void) => {
+  const query = window.matchMedia(media);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 };
+const subscribe = watch(PHONE);
+const subscribeSheet = watch(SHEET);
+const directionsTo = (office: { lat: number; lng: number }) =>
+  `https://www.google.com/maps/search/?api=1&query=${office.lat},${office.lng}`;
 
 export function OfficesMap() {
   // Phones: zoomed out and centred between the two offices, so both pins and their open cards
@@ -40,6 +50,13 @@ export function OfficesMap() {
     () => window.matchMedia(PHONE).matches,
     () => false,
   );
+  const sheet = useSyncExternalStore(
+    subscribeSheet,
+    () => window.matchMedia(SHEET).matches,
+    () => false,
+  );
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = offices.find((office) => office.id === openId);
   const { places, popups } = useMemo(() => {
     const placesList: MapPlace[] = offices.map((office) => ({
       id: office.id,
@@ -49,7 +66,7 @@ export function OfficesMap() {
     }));
     const cards = Object.fromEntries(
       offices.map((office) => {
-        const directions = `https://www.google.com/maps/search/?api=1&query=${office.lat},${office.lng}`;
+        const directions = directionsTo(office);
         return [
           office.id,
           `<div class="office-card">
@@ -70,15 +87,66 @@ export function OfficesMap() {
   }, []);
 
   return (
-    <PlacesMap
-      places={places}
-      popups={popups}
-      label="Map of the Somabay offices"
-      // Framed on Cairo and the Red Sea coast, zoomed so each office's open card has room
-      // above its pin without meeting the other. Fractional zoom needs the tight setting.
-      view={phone ? PHONE_VIEW : DESKTOP_VIEW}
-      fitTight
-      className="h-[min(50rem,86svh)] w-full"
-    />
+    <>
+      <PlacesMap
+        places={places}
+        // Phones: no card over the map; the pin keeps its name and opens the sheet below.
+        popups={sheet ? undefined : popups}
+        labels={sheet}
+        onSelect={sheet ? setOpenId : undefined}
+        label="Map of the Somabay offices"
+        // Framed on Cairo and the Red Sea coast, zoomed so each office's open card has room
+        // above its pin without meeting the other. Fractional zoom needs the tight setting.
+        view={phone ? PHONE_VIEW : DESKTOP_VIEW}
+        fitTight
+        className="h-[min(30rem,70svh)] w-full md:h-[min(50rem,86svh)]"
+      />
+      <PhoneSheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open?.name ?? ""}>
+        {open ? (
+          <div className="flex flex-col">
+            <p className="font-eyebrow text-body-2xs font-semibold tracking-[0.14em] text-turquoise uppercase">
+              {open.region}
+            </p>
+            <p className="mt-1.5 pr-10 font-serif text-heading-5 leading-none uppercase">
+              {open.name}
+            </p>
+            <p className="mt-2 text-body-sm text-slate">{open.address}</p>
+            <ul className="mt-4 border-t border-line">
+              <li className="flex min-h-12 items-center gap-3 border-b border-line text-body-sm">
+                <Icon name="clock-solid" className="size-4 shrink-0 text-turquoise" />
+                {open.hours}
+              </li>
+              <li className="border-b border-line">
+                <a
+                  href={open.phone.href}
+                  className="flex min-h-12 items-center gap-3 text-body-sm active:text-turquoise"
+                >
+                  <Icon name="phone-solid" className="size-4 shrink-0 text-turquoise" />
+                  {open.phone.label}
+                </a>
+              </li>
+              <li className="border-b border-line">
+                <a
+                  href={open.email.href}
+                  className="flex min-h-12 items-center gap-3 text-body-sm active:text-turquoise"
+                >
+                  <Icon name="mail-solid" className="size-4 shrink-0 text-turquoise" />
+                  {open.email.label}
+                </a>
+              </li>
+            </ul>
+            <Button
+              href={directionsTo(open)}
+              external
+              variant="turquoise"
+              icon="arrow-up-right"
+              className="mt-5 w-full"
+            >
+              Get directions
+            </Button>
+          </div>
+        ) : null}
+      </PhoneSheet>
+    </>
   );
 }

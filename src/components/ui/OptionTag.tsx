@@ -12,7 +12,7 @@ type OptionTagProps = {
 
 /**
  * Selectable filter option in the site's one filter chip style (see filterChip): a rounded pill,
- * solid sun yellow with a check once chosen. A real checkbox underneath.
+ * solid deep turquoise with a check once chosen. A real checkbox underneath.
  */
 export function OptionTag({ id, checked, onChange, children }: OptionTagProps) {
   return (

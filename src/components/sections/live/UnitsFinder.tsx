@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Unit } from "@/content/resale";
 import { easeOutExpo } from "@/components/animations/easing";
 import { ResultCount } from "@/components/ui/ResultCount";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPanel, type FilterState, matchesFilters } from "@/components/ui/FilterPanel";
 import { Button } from "@/components/ui/Button";
 import { PhoneSheet } from "./PhoneSheet";
@@ -24,7 +25,7 @@ const bedroomOptions = [
 ];
 
 /** Units shown at first, and added each time the visitor nears the end of the list. */
-const BATCH = 4;
+const BATCH = 6;
 
 export function UnitsFinder({ units, hrefs, neighborhoods }: UnitsFinderProps) {
   const [filters, setFiltersState] = useState<FilterState>({});
@@ -105,13 +106,17 @@ export function UnitsFinder({ units, hrefs, neighborhoods }: UnitsFinderProps) {
   }, [more, shownCount]);
 
   return (
-    <div ref={finder} className="grid gap-8 lg:grid-cols-[20rem_1fr]">
-      <div className="hidden md:block lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-        <FilterPanel groups={groups} value={filters} onChange={setFilters} className="border-0" />
-      </div>
+    <div ref={finder}>
       <div>
-        {/* Phones: the count beside a Filters button that opens the sheet. */}
+        {/* The filters in one row with the count on the right (phones: the count beside a Filters
+            button that opens the sheet); the units take the full width below. */}
         <div className="mb-5 flex items-center justify-between gap-4 md:mb-6">
+          <FilterBar
+            groups={groups}
+            value={filters}
+            onChange={setFilters}
+            className="hidden md:flex"
+          />
           <ResultCount
             count={visible.length}
             label={`${visible.length === 1 ? "unit" : "units"} available`}
@@ -168,32 +173,32 @@ export function UnitsFinder({ units, hrefs, neighborhoods }: UnitsFinderProps) {
           </Button>
         </PhoneSheet>
         {/* Each card rises in on its own, just before it reaches the screen. */}
-        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {shown.map((unit, index) => (
             <m.li
               key={unit.slug}
               initial={{ opacity: 0, y: 32 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px 15% 0px" }}
-              transition={{ duration: 0.9, ease: easeOutExpo, delay: (index % 2) * 0.08 }}
+              transition={{ duration: 0.9, ease: easeOutExpo, delay: (index % 3) * 0.08 }}
             >
               <UnitCard unit={unit} href={hrefs[unit.slug]} />
             </m.li>
           ))}
           {/* Placeholders for the next batch while it loads. */}
           {more
-            ? Array.from({ length: Math.min(2, visible.length - shown.length) }, (_, index) => (
+            ? Array.from({ length: Math.min(3, visible.length - shown.length) }, (_, index) => (
                 <li
                   key={`placeholder-${index}`}
                   aria-hidden
-                  className="h-[28rem] animate-pulse rounded-md bg-sand-200/70"
+                  className="h-[28rem] animate-pulse rounded-card bg-sand-200/70"
                 />
               ))
             : null}
         </ul>
         <div ref={sentinel} aria-hidden />
         {visible.length === 0 ? (
-          <p className="rounded-md bg-white p-10 text-center text-slate">
+          <p className="rounded-media bg-white p-10 text-center text-slate">
             No units match these filters.
           </p>
         ) : null}

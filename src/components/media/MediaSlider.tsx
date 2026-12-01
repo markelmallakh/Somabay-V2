@@ -22,6 +22,8 @@ type MediaSliderProps = {
    * The arrows still work and shift the sequence.
    */
   scrollAdvance?: boolean;
+  /** Bullets along the foot, one per photo (galleries in drawers). */
+  dots?: boolean;
 };
 
 /** Crossfading image slider with previous/next controls (cards, drawers). */
@@ -32,6 +34,7 @@ export function MediaSlider({
   className,
   controls = "md",
   scrollAdvance = false,
+  dots = false,
 }: MediaSliderProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
@@ -104,6 +107,38 @@ export function MediaSlider({
           >
             <Icon name="chevron-right" className="size-4" />
           </button>
+          {dots ? (
+            <>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_top,rgb(0_0_0/0.35),transparent)]"
+              />
+              <ul className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-1.5">
+                {images.map((image, dot) => (
+                  <li key={image.src}>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setOffset((current) => current + (dot - index));
+                      }}
+                      aria-label={`Show image ${dot + 1} of ${count}`}
+                      aria-current={dot === index ? "true" : undefined}
+                      className="grid h-5 place-items-center"
+                    >
+                      <span
+                        className={cn(
+                          "block h-1.5 rounded-full transition-[width,background-color] duration-500 ease-out-expo",
+                          dot === index ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80",
+                        )}
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           <p className="sr-only" aria-live="polite">
             Image {index + 1} of {count}
           </p>

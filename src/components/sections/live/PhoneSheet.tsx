@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m, useDragControls } from "framer-motion";
 import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { getLenis } from "@/components/animations/SmoothScroll";
@@ -20,7 +20,7 @@ const noopSubscribe = () => () => {};
 /**
  * Phones only (below `md`): a bottom sheet for a map or plan pin's details. It slides up from the
  * foot of the screen over a soft shade, with a grab handle; tapping the shade, the close button,
- * Esc or dragging the sheet down closes it. Rendered into `<body>` so no transformed ancestor
+ * Esc or dragging the handle down closes it (the handle only, so long content scrolls freely). Rendered into `<body>` so no transformed ancestor
  * (reveals, parallax) can trap its fixed position. Larger screens keep their own inline card.
  */
 export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) {
@@ -30,6 +30,8 @@ export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) 
     () => true,
     () => false,
   );
+
+  const drag = useDragControls();
 
   useEffect(() => {
     if (!open || !window.matchMedia("(max-width: 767px)").matches) return;
@@ -71,6 +73,8 @@ export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) 
             exit={{ y: "100%", transition: { duration: 0.3, ease: [0.65, 0, 0.35, 1] } }}
             transition={{ duration: 0.55, ease: easeOutExpo }}
             drag="y"
+            dragListener={false}
+            dragControls={drag}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => {
@@ -78,8 +82,12 @@ export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) 
             }}
           >
             {/* Grab handle. */}
-            <div className="flex justify-center pt-2.5 pb-1">
-              <span aria-hidden className="h-1 w-10 rounded-full bg-ink/15" />
+            <div
+              aria-hidden
+              onPointerDown={(event) => drag.start(event)}
+              className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center"
+            >
+              <span className="h-1 w-10 rounded-full bg-ink/15" />
             </div>
             <button
               type="button"
@@ -89,7 +97,10 @@ export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) 
               <Icon name="close" className="size-4" />
               <span className="sr-only">Close</span>
             </button>
-            <div className="overflow-y-auto overscroll-contain px-gutter pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div
+              data-lenis-prevent
+              className="overflow-y-auto overscroll-contain px-gutter pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+            >
               {children}
             </div>
           </m.div>

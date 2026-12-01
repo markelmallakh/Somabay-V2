@@ -41,14 +41,18 @@ export default function SustainabilityPage() {
 
       <Section tone="white" spacing="compact" aria-labelledby="overview-title">
         <Container>
-          <Eyebrow as="h2">
-            <span id="overview-title">Overview</span>
-          </Eyebrow>
-          <ScrollRevealText
-            text={sustainabilityOverview}
-            leadWords={15}
-            className="mt-3 max-w-4xl sm:mt-6"
-          />
+          {/* Desktop: the block sits against the right edge of the page, its text still
+              left-aligned. */}
+          <div className="max-w-4xl lg:ml-auto">
+            <Eyebrow as="h2">
+              <span id="overview-title">Overview</span>
+            </Eyebrow>
+            <ScrollRevealText
+              text={sustainabilityOverview}
+              leadWords={15}
+              className="mt-3 sm:mt-6"
+            />
+          </div>
         </Container>
       </Section>
 
@@ -62,7 +66,12 @@ export default function SustainabilityPage() {
         />
       ) : null}
 
-      <ApproachScroll title={approach.title} intro={approach.intro} pillars={approach.pillars} />
+      <ApproachScroll
+        title={approach.title}
+        intro={approach.intro}
+        pillars={approach.pillars}
+        secondShape="square"
+      />
 
       <DevelopmentSlider
         eyebrow={developmentIntro.eyebrow}
@@ -70,6 +79,8 @@ export default function SustainabilityPage() {
         description={developmentIntro.description}
         tiles={developmentTiles}
         quote={developmentQuote}
+        // The same pale ground as Our Approach above, so the two read as one stretch.
+        className="bg-turquoise-5"
       />
 
       <ContactCta />

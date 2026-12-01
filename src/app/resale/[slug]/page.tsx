@@ -6,14 +6,13 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { Reveal, RevealGroup, RevealItem } from "@/components/animations/Reveal";
 import { PhotoSlider } from "@/components/media/PhotoSlider";
-import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { BookingPanel } from "@/components/sections/activity/BookingPanel";
 import { HeadingRow } from "@/components/sections/live/HeadingRow";
 import { PhoneEndCta } from "@/components/layout/HeadingRow";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { UnitCard } from "@/components/sections/live/UnitCard";
+import { PageHero } from "@/components/sections/shared/PageHero";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { routes } from "@/config/routes";
 import { getUnit, units } from "@/content/resale";
@@ -82,102 +81,93 @@ async function UnitContent({ params }: { params: PageProps<"/resale/[slug]">["pa
   );
   return (
     <>
-      <Section
-        spacing="none"
-        className="pt-[calc(var(--header-height)+1.25rem)] pb-section sm:pt-[calc(var(--header-height)+2.5rem)]"
-        aria-labelledby="page-title"
-      >
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: "Live in Somabay", href: routes.resale },
-              { label: unit.title, href: routes.unit(unit.slug) },
-            ]}
-            className="mb-5 sm:mb-8"
-          />
-          {/* The gallery: a wide slider with thumbnails; a photo opens the full-screen viewer. */}
-          <PhotoSlider images={unit.images} label={unit.title} />
-          <div className="mt-8 grid gap-10 sm:mt-12 sm:gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-6">
-            <div className="flex flex-col gap-10 sm:gap-14 lg:col-span-7">
-              <Reveal>
-                <div className="flex flex-wrap gap-2">
-                  <Chip accent="turquoise">{unit.type}</Chip>
-                  <Chip accent="twilight">{unit.neighborhood}</Chip>
-                </div>
-                <h1 id="page-title" className="mt-3 text-heading-2 sm:mt-5">
-                  {unit.title}
-                </h1>
-                {/* The key facts in one quiet row under the name. */}
-                <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 text-body-sm text-ink sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8 sm:py-5 sm:text-body-md">
-                  {facts.map((fact) => (
-                    <li key={fact.label} className="flex items-center gap-2.5">
-                      <Icon name={fact.icon} strokeWidth={1.5} className="size-5 text-turquoise" />
-                      {fact.label}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
+      {/* Full-width hero: the home's lead photo, its type and neighborhood, name and key facts. */}
+      <PageHero
+        variant="split"
+        media={unit.images[0]}
+        breadcrumbs={[
+          { label: "Live in Somabay", href: routes.resale },
+          { label: unit.title, href: routes.unit(unit.slug) },
+        ]}
+        eyebrow={`${unit.type} · ${unit.neighborhood}`}
+        title={unit.title}
+        description={
+          <span className="flex flex-wrap justify-center gap-x-6 gap-y-2 sm:justify-start">
+            {facts.map((fact) => (
+              <span key={fact.label} className="inline-flex items-center gap-2">
+                <Icon name={fact.icon} strokeWidth={1.5} className="size-5 text-aqua" />
+                {fact.label}
+              </span>
+            ))}
+          </span>
+        }
+        actions={
+          <Button href="#booking" variant="light" icon="arrow-up-right">
+            Request a call
+          </Button>
+        }
+      />
 
-              {/* Overview. DRAFT COPY: written from the unit's details until each listing has its
-                  own description. */}
-              <Reveal className="flex flex-col">
-                <div className="flex flex-col gap-2 lg:gap-3">
-                  <Eyebrow>Overview</Eyebrow>
-                  <h2 className="text-heading-4">{`Your ${unit.type.toLowerCase()} in ${unit.neighborhood}`}</h2>
-                </div>
-                <p className="mt-3 max-w-2xl text-body-md leading-relaxed text-slate sm:mt-4">
-                  {overview}
-                </p>
-              </Reveal>
+      {/* Overview and amenities beside a sticky summary card; the photos run across under them. */}
+      <Section tone="white" aria-label="Overview">
+        <Container className="grid gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-6">
+          <div className="flex flex-col gap-10 sm:gap-12 lg:col-span-7">
+            {/* Overview. DRAFT COPY: written from the unit's details until each listing has its
+                own description. */}
+            <Reveal className="flex flex-col gap-4">
+              <Eyebrow>Overview</Eyebrow>
+              <h2 className="text-heading-3">{`Your ${unit.type.toLowerCase()} in ${unit.neighborhood}`}</h2>
+              <p className="text-body-lg text-ink">{overview}</p>
+            </Reveal>
 
-              {/* Amenities: a clean two-column list, each with its icon, between hairlines. */}
-              <Reveal className="flex flex-col gap-5 sm:gap-6">
-                <div className="flex flex-col gap-2 lg:gap-3">
-                  <Eyebrow>Amenities</Eyebrow>
-                  <h2 className="text-heading-4">What comes with it</h2>
-                </div>
-                <ul className="grid grid-cols-2 gap-x-4 border-t border-line sm:gap-x-10">
-                  {unit.amenities.map((amenity) => (
-                    <li
-                      key={amenity}
-                      className="flex items-center gap-3 border-b border-line py-3 text-body-sm text-ink sm:gap-4 sm:py-4 sm:text-body-md"
-                    >
-                      <Icon
-                        name={amenityIcons[amenity] ?? "check-solid"}
-                        className="size-5 shrink-0 text-turquoise sm:size-5.5"
-                      />
-                      {amenity}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
-
-            <aside className="lg:col-span-4 lg:col-start-9">
-              <div className="flex flex-col gap-5 rounded-md border border-ink/8 bg-white p-5 shadow-[0_18px_48px_-28px_rgb(15_30_53/0.2)] sm:p-6 md:p-8 lg:sticky lg:top-[calc(var(--header-height)+2rem)]">
-                <div className="flex flex-col gap-1">
-                  <p className="text-body-xs font-semibold tracking-label text-slate uppercase">
-                    For resale
-                  </p>
-                  <p className="font-serif text-heading-5">{unit.title}</p>
-                </div>
-                <dl className="divide-y divide-line border-y border-line">
-                  {specs.map((spec) => (
-                    <div key={spec.label} className="flex items-center justify-between gap-4 py-3">
-                      <dt className="flex items-center gap-2 text-body-sm text-slate">
-                        <Icon name={spec.icon} className="size-4.5" />
-                        {spec.label}
-                      </dt>
-                      <dd className="text-body-sm font-semibold">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Button href="#booking" variant="primary" className="w-full">
-                  Request a call
-                </Button>
-              </div>
-            </aside>
+            {/* Amenities: each on a pale tile, its icon above its name. */}
+            <Reveal className="flex flex-col gap-5">
+              <h2 className="text-heading-5">What comes with it</h2>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {unit.amenities.map((amenity) => (
+                  <li
+                    key={amenity}
+                    className="flex flex-col items-start gap-3 rounded-card bg-sand-100 p-4 text-body-sm text-ink"
+                  >
+                    <Icon
+                      name={amenityIcons[amenity] ?? "check-solid"}
+                      className="size-5 shrink-0 text-turquoise"
+                    />
+                    {amenity}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
+
+          <aside className="lg:col-span-4 lg:col-start-9">
+            <div className="flex flex-col gap-5 rounded-media bg-sand-100 p-5 sm:p-6 md:p-8 lg:sticky lg:top-[calc(var(--header-height)+2rem)]">
+              <div className="flex flex-col gap-2">
+                <span className="w-fit rounded-full bg-white px-2.5 py-1 text-[0.6875rem] leading-none font-semibold tracking-[0.1em] text-ink uppercase">
+                  For resale
+                </span>
+                <p className="font-serif text-heading-4 leading-[0.95]">{unit.title}</p>
+              </div>
+              <dl className="divide-y divide-ink/10 border-y border-ink/10">
+                {specs.map((spec) => (
+                  <div key={spec.label} className="flex items-center justify-between gap-4 py-3">
+                    <dt className="flex items-center gap-2 text-body-sm text-slate">
+                      <Icon name={spec.icon} className="size-4.5 text-turquoise" />
+                      {spec.label}
+                    </dt>
+                    <dd className="text-body-sm font-semibold">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Button href="#booking" variant="turquoise" icon="arrow-up-right" className="w-full">
+                Request a call
+              </Button>
+            </div>
+          </aside>
+        </Container>
+        {/* The gallery: a wide slider with thumbnails; a photo opens the full-screen viewer. */}
+        <Container className="mt-10 sm:mt-14">
+          <PhotoSlider images={unit.images} label={unit.title} />
         </Container>
       </Section>
 

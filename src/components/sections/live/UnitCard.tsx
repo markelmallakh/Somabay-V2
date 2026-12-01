@@ -42,13 +42,13 @@ export function UnitCard({ unit, href }: { unit: Unit; href: string }) {
     // keep the card at rest.
     <article
       data-no-touch-hover
-      className="group relative isolate aspect-[10/11] overflow-hidden rounded-md bg-white"
+      className="group relative isolate aspect-[10/11] overflow-hidden rounded-card bg-white"
     >
       {/* The whole card opens the unit page. */}
       <Link
         href={href}
         aria-label={`Explore ${unit.title} in ${unit.neighborhood}`}
-        className="absolute inset-0 z-0 rounded-md outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-turquoise"
+        className="absolute inset-0 z-0 rounded-card outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-turquoise"
       />
 
       {/* Photo: the whole card at rest, a framed picture at the top on hover. */}

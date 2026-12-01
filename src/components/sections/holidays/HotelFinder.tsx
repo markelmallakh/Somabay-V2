@@ -7,6 +7,7 @@ import type { DirectoryItem, Hotel, MapPlace } from "@/types/content";
 import { easeOutExpo } from "@/components/animations/easing";
 import { DetailDrawer } from "@/components/directory/DetailDrawer";
 import { PlacesMap } from "@/components/map/PlacesMap";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { type FilterState, matchesFilters } from "@/components/ui/FilterPanel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { hotelPrice } from "@/lib/price";
@@ -111,16 +112,26 @@ export function HotelFinder({
         />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:mt-10 sm:gap-6 lg:mt-12 lg:grid-cols-[20rem_1fr] lg:gap-8">
-        <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-          <MobileFilters groups={groups} value={filters} onChange={setFilters} />
-        </div>
+      {/* The filters in one row (phones: a floating chip opens them in a sheet), the count on the
+          right; the results take the full width below. */}
+      <div className="mt-6 flex items-center justify-center gap-4 sm:mt-10 md:justify-between lg:mt-12">
+        <FilterBar
+          groups={groups}
+          value={filters}
+          onChange={setFilters}
+          className="hidden md:flex"
+        />
+        <MobileFilters
+          groups={groups}
+          value={filters}
+          onChange={setFilters}
+          className="md:hidden"
+        />
+        <ResultCount count={visible.length} label={visible.length === 1 ? "stay" : "stays"} />
+      </div>
+
+      <div className="mt-5 sm:mt-6">
         <div>
-          <ResultCount
-            count={visible.length}
-            label={visible.length === 1 ? "stay" : "stays"}
-            className="mb-4 sm:mb-6"
-          />
           <AnimatePresence mode="wait" initial={false}>
             <m.div
               key={mode}
@@ -154,7 +165,7 @@ export function HotelFinder({
                 />
               )}
               {visible.length === 0 ? (
-                <p className="rounded-md bg-white p-6 text-center text-slate sm:p-10">
+                <p className="rounded-media bg-white p-6 text-center text-slate sm:p-10">
                   No stays match these filters. Try clearing a few.
                 </p>
               ) : null}

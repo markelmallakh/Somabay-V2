@@ -144,13 +144,13 @@ export default function DesignTweaksPage() {
           <Button variant="dark">Book now</Button>
           <button
             type="button"
-            className="grid size-13 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white"
+            className="grid size-13 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white"
           >
             <Icon name="chevron-left" className="size-5" />
           </button>
           <button
             type="button"
-            className="grid size-13 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white"
+            className="grid size-13 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white"
           >
             <Icon name="chevron-right" className="size-5" />
           </button>

@@ -39,8 +39,8 @@ export const timelineIntro: SectionIntro = {
 
 /** One image behind the whole milestones section. */
 export const timelineImage = image(
-  "/images/about/milestone-2005-sunrise.webp",
-  "Sun rising over the Red Sea mountains",
+  "/images/library/golf/hidden-cove-14th.webp",
+  "The Hidden Cove 14th hole on the shore at golden hour",
 );
 
 /** Each milestone needs only a year, a title and a line of text. */

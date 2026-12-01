@@ -106,9 +106,9 @@ const unitTypes: UnitType[] = [
 
 /**
  * The neighborhood's unit types after its masterplan, held in view while the page's scroll slides
- * the row sideways: a
- * photo card per type with its name and compact specs; hovering or focusing a card lifts its
- * brief and a Request Interest link out of a mask.
+ * the row sideways: a photo card per type with its name and compact specs, in the sports card
+ * style (`UnitCard`), each leading to the register-interest form. (The briefs are kept in the data
+ * for the detail to come.)
  */
 export function UnitTypes({ name }: { name: string }) {
   // Desktop: the section fills the screen and holds still while the page's scroll slides
@@ -142,7 +142,7 @@ export function UnitTypes({ name }: { name: string }) {
     <section
       ref={sectionRef}
       aria-labelledby="unit-types-title"
-      className="bg-sand-100 pt-6 pb-section text-ink lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-(--header-bar) lg:pb-16"
+      className="bg-sand-100 pt-6 pb-section text-ink lg:flex lg:min-h-svh lg:flex-col lg:justify-start lg:pt-[calc(var(--header-bar)+3rem)] lg:pb-16"
     >
       <Container>
         <HeadingRow
@@ -172,57 +172,81 @@ export function UnitTypes({ name }: { name: string }) {
   );
 }
 
-/** One unit type: the photo with its name and specs; the brief rises out of a mask on hover. */
+const ease = "duration-700 ease-out-expo";
+
+/** The bedrooms, bathrooms and area, on the photo (white) or on the hover panel (slate). */
+function Specs({ unit, className }: { unit: UnitType; className?: string }) {
+  return (
+    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4 ${className ?? ""}`}>
+      <span className="flex items-center gap-1.5">
+        <Icon name="bed-min" className="size-4" />
+        {unit.bedrooms} Beds
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Icon name="bath-min" className="size-4" />
+        {unit.bathrooms} Baths
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Icon name="area-min" className="size-4" />
+        {unit.size} sqm
+      </span>
+    </span>
+  );
+}
+
+/**
+ * One unit type, in the Things To Do sports card style: at rest the name and specs sit on the
+ * photo's shaded foot; on hover the rounded photo pulls up and a white panel beneath it shows the
+ * name, the specs and an arrow. The card leads to the register-interest form.
+ */
 function UnitCard({ unit }: { unit: UnitType }) {
   return (
-    <div
-      tabIndex={0}
-      className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-md text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-turquoise"
+    <a
+      href="#register-interest"
+      aria-label={`${unit.title}: request interest`}
+      // Phones have no hover: the name and specs stay on the photo.
+      data-no-touch-hover
+      className="group relative block aspect-[3/4] w-full overflow-hidden rounded-md bg-white text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
     >
-      <ResponsiveImage
-        asset={unit.image}
-        sizes="(min-width: 768px) 21rem, 84vw"
-        fill
-        className="-z-10 transition-transform duration-[1600ms] ease-out-expo group-focus-within:scale-[1.05] group-hover:scale-[1.05]"
-      />
+      {/* The photo keeps its rounded corners on hover, pulled up above the panel. */}
+      <span
+        className={`absolute inset-0 overflow-hidden transition-[clip-path] [clip-path:inset(0_0_0_0_round_0.25rem)] ${ease} group-hover:[clip-path:inset(0_0_30%_0_round_0.25rem_0.25rem_0_0)] group-focus-visible:[clip-path:inset(0_0_30%_0_round_0.25rem_0.25rem_0_0)]`}
+      >
+        <span
+          className={`absolute inset-0 transition-transform ${ease} group-hover:-translate-y-[12%] group-focus-visible:-translate-y-[12%]`}
+        >
+          <ResponsiveImage asset={unit.image} sizes="(min-width: 768px) 21rem, 84vw" fill />
+        </span>
+        <span
+          aria-hidden
+          className={`absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0)_45%,rgb(0_0_0/0.75)_100%)] transition-opacity sm:bg-[linear-gradient(to_bottom,rgb(0_0_0/0)_50%,rgb(0_0_0/0.6)_100%)] ${ease} group-hover:opacity-0 group-focus-visible:opacity-0`}
+        />
+      </span>
+
+      {/* At rest: the name and specs on the photo. */}
       <span
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(0_0_0/0.85),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.05)_75%)]"
-      />
-      <div className="p-5 sm:p-6">
-        <h3 className="font-serif text-heading-5">{unit.title}</h3>
-        {/* Compact specs: always on show. */}
-        <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-white/85">
-          <li className="flex items-center gap-1.5">
-            <Icon name="bed-min" className="size-4" />
-            {unit.bedrooms} Beds
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Icon name="bath-min" className="size-4" />
-            {unit.bathrooms} Baths
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Icon name="area-min" className="size-4" />
-            {unit.size} sqm
-          </li>
-        </ul>
-        {/* The brief and the link rise out of a mask on hover (always shown below desktop). */}
-        <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-700 ease-out-expo lg:grid-rows-[0fr] lg:group-focus-within:grid-rows-[1fr] lg:group-hover:grid-rows-[1fr]">
-          <div className="overflow-hidden">
-            <div className="transition-[opacity,translate] delay-100 duration-700 ease-out-expo lg:translate-y-6 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-              <p className="mt-3 border-t border-white/25 pt-3 text-body-sm text-white/85 sm:mt-4 sm:pt-4">
-                {unit.brief}
-              </p>
-              <a
-                href="#register-interest"
-                className="mt-2 inline-flex min-h-10 items-center text-body-xs font-semibold tracking-label text-sun uppercase transition-colors hover:text-white sm:mt-4 sm:min-h-0"
-              >
-                Request interest
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        className={`absolute inset-x-4 bottom-4 flex flex-col gap-2 text-white transition-[opacity,translate] sm:inset-x-5 sm:bottom-5 ${ease} group-hover:translate-y-3 group-hover:opacity-0 group-focus-visible:translate-y-3 group-focus-visible:opacity-0`}
+      >
+        <span className="font-serif text-heading-5 leading-[1.05]">{unit.title}</span>
+        <Specs unit={unit} className="text-body-sm text-white/85" />
+      </span>
+
+      {/* On hover: the white panel. */}
+      <span
+        className={`absolute inset-x-0 bottom-0 flex h-[30%] translate-y-4 items-center justify-between gap-4 px-5 opacity-0 transition-[opacity,translate] max-sm:hidden ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100`}
+      >
+        <span className="flex flex-col gap-2">
+          <span className="font-serif text-heading-5 leading-[1.05] text-ink">{unit.title}</span>
+          <Specs unit={unit} className="text-body-xs text-slate" />
+        </span>
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-deep text-white"
+        >
+          <Icon name="arrow-up-right" className="size-4.5" />
+        </span>
+      </span>
+    </a>
   );
 }

@@ -19,8 +19,8 @@ type SegmentedControlProps<T extends string> = {
 };
 
 /**
- * Tab switch (radio semantics) for views and categories: 4px corners, the active tab fills
- * turquoise on a white track.
+ * Tab switch (radio semantics) for views and categories: a pill track, the active tab a filled
+ * deep-turquoise pill (V2 segmented control).
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        "scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-md p-1",
+        "scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1",
         tone === "light"
           ? "bg-white shadow-[0_1px_3px_rgb(15_30_53/0.06)]"
           : "border border-white/15 glass",
@@ -70,8 +70,10 @@ export function SegmentedControl<T extends string>({
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(option.id)}
             className={cn(
-              "relative flex shrink-0 flex-col items-center justify-center rounded-[3px] whitespace-nowrap transition-colors duration-500",
-              size === "sm" ? "min-h-8 px-3 text-body-xs" : "min-h-10 px-5 text-[0.8125rem]",
+              "relative flex shrink-0 flex-col items-center justify-center rounded-full font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,color,box-shadow] duration-500",
+              size === "sm"
+                ? "min-h-9 px-3.5 text-[0.6875rem] sm:min-h-8"
+                : "min-h-10 px-5 text-body-xs",
               checked
                 ? "bg-deep text-white"
                 : tone === "light"

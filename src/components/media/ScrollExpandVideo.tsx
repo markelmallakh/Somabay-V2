@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 import type { VideoAsset } from "@/types/media";
 import { Container } from "@/components/layout/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -16,6 +17,8 @@ type ScrollExpandVideoProps = {
   /** Usually a button, shown with the copy once the film is full screen. */
   action?: ReactNode;
   id?: string;
+  /** The page colour around the film before it fills the screen: `sand` is the pale blue grey. */
+  surface?: "white" | "sand";
 };
 
 /**
@@ -31,6 +34,7 @@ export function ScrollExpandVideo({
   description,
   action,
   id,
+  surface = "white",
 }: ScrollExpandVideoProps) {
   const ref = useGsap<HTMLElement>(({ scope, reducedMotion }) => {
     const frame = scope.querySelector<HTMLElement>("[data-frame]");
@@ -39,12 +43,14 @@ export function ScrollExpandVideo({
     const shade = scope.querySelector<HTMLElement>("[data-shade]");
     if (!frame || !film || !copy || !shade || reducedMotion) return;
 
+    // The card starts with the site's large photo corner (1.75rem), which eases square as it
+    // grows to fill the width.
     // On a tall phone screen equal insets would start the film as a narrow portrait strip; there
     // it starts as a wide frame across the content width instead.
     const start =
       window.innerWidth < 640
-        ? "inset(30% 4% 30% 4% round 0.25rem)"
-        : "inset(22% 24% 22% 24% round 0.25rem)";
+        ? "inset(30% 4% 30% 4% round 1.75rem)"
+        : "inset(22% 24% 22% 24% round 1.75rem)";
     const timeline = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: { trigger: scope, start: "top top", end: "bottom bottom", scrub: 0.8 },
@@ -68,7 +74,10 @@ export function ScrollExpandVideo({
       ref={ref}
       aria-labelledby={id}
       data-theme-surface="dark"
-      className="relative h-[220svh] bg-white motion-reduce:h-svh sm:h-[290svh]"
+      className={cn(
+        "relative h-[220svh] motion-reduce:h-svh sm:h-[290svh]",
+        surface === "sand" ? "bg-sand-100" : "bg-white",
+      )}
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <div data-frame className="absolute inset-0 overflow-hidden bg-abyss">

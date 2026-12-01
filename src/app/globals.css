@@ -2,7 +2,7 @@
 
 /*
  * Hover on touch screens: phones can't hover, so cards and rows that reveal or animate on hover
- * get the same state while they pass through the middle of the screen. `TouchHover` marks them
+ * get the same state while they are on screen. `TouchHover` marks them
  * with `data-touch-hover`; every `hover:` / `group-hover:` utility answers to it too.
  */
 @custom-variant hover {
@@ -80,9 +80,11 @@
   /* Star ratings and guest-review scores keep the brand sun yellow. */
   --color-star: #ffc222;
   --color-warm-grey: #d8cfc6;
-  --color-french-red: #ed1849;
-  --color-deep-orange: #f58025;
-  --color-dusk-purple: #9c0056;
+  /* V2: the old secondary accents (red, orange, purple) now resolve to the turquoise family, so
+     badges, pins and markers stay in the palette. */
+  --color-french-red: #082e30;
+  --color-deep-orange: #00b2ba;
+  --color-dusk-purple: #146a6d;
   --color-twilight: #0c3d40;
 
   /* Text (Figma "Text/…") and legacy aliases */
@@ -256,6 +258,18 @@
   }
 }
 
+/* The V2 dark-turquoise ground with its turquoise gradient mesh (footer, FAQs, dark panels): a
+   lighter turquoise glow across the top right, deeper water in the bottom-right corner. */
+.bg-mesh {
+  background-color: var(--color-deep);
+  background-image:
+    radial-gradient(55% 55% at 85% 10%, rgb(47 122 126 / 0.85), transparent 75%),
+    radial-gradient(45% 50% at 10% 15%, rgb(0 178 186 / 0.18), transparent 72%),
+    radial-gradient(50% 60% at 95% 100%, rgb(8 24 26 / 0.75), transparent 70%),
+    radial-gradient(40% 45% at 40% 40%, rgb(26 139 142 / 0.22), transparent 70%),
+    linear-gradient(115deg, #1d4c4f 0%, #082e30 60%, #0a2224 100%);
+}
+
 /* Two light sections in a row would stack two full section paddings into one wide white gap;
    the second one tucks up under the first instead. */
 :is(section.bg-white, section.bg-sand-50).py-section
@@ -323,24 +337,9 @@
 
 /* ---- Site-wide motion layer (driven by the SiteMotion component) ---- */
 
-/* Sticky heroes: the hero holds while the page's content scrolls up over it, easing back (a
-   little smaller and dimmer) as it is covered. Unlayered so it wins over the hero's own
-   `relative`; the siblings rule sits in the base layer so `fixed`/`sticky` utilities still win. */
-[data-sticky-hero] {
-  position: sticky;
-  top: 0;
-  z-index: 0;
-  transform-origin: 50% 0%;
-  scale: calc(1 - var(--hero-cover, 0) * 0.05);
-  filter: brightness(calc(1 - var(--hero-cover, 0) * 0.45));
-  will-change: scale, filter;
-}
-@layer base {
-  :where([data-sticky-hero] ~ *) {
-    position: relative;
-    z-index: 1;
-  }
-}
+/* Heroes marked `data-sticky-hero` used to hold in place while the content scrolled up over
+   them. V2 drops that: the hero scrolls away with the page, so its photo never shows behind a
+   later section. The attribute stays only to tell the header where the hero ends. */
 
 /* Parallax photos: `--py` follows the scroll; `--pz` is the extra zoom they settle from the
    first time they come into view. Registered so it can be animated. */
@@ -418,11 +417,6 @@ img[data-px][data-in][data-loaded] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-sticky-hero] {
-    position: relative;
-    scale: none;
-    filter: none;
-  }
   [data-skeleton] {
     animation: none;
   }
@@ -463,6 +457,16 @@ img[data-px][data-in][data-loaded] {
     > :first-child
     > .eyebrow-tag:only-child {
     margin-inline: auto;
+  }
+  /* The paragraph right under a centred heading block centres with it. */
+  main
+    :where(.flex-col, .grid, div):not([data-keep-align] *, [data-keep-align]):has(
+      > .eyebrow-tag:first-child,
+      > :first-child > .eyebrow-tag:only-child
+    )
+    + p {
+    margin-inline: auto;
+    text-align: center;
   }
 }
 
@@ -736,6 +740,23 @@ img[data-px][data-in][data-loaded] {
   }
 }
 
+/* "Half height hero": the shorter opening for inner pages (first used on the single hotel
+   page). About three quarters of the screen, so the page's content (or a floating card) shows
+   under it in the first view. */
+@utility h-hero-half {
+  height: 72svh;
+  min-height: 30rem;
+}
+
+/* A hand with the index finger up (white, dark outline, a white halo so it reads on any photo),
+   the fingertip as the hot spot: the pointer over gallery photos. */
+@utility cursor-hand {
+  cursor:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='-1 -1 26 26'><g stroke-linecap='round' stroke-linejoin='round'><path d='M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15Z' fill='white' stroke='white' stroke-width='4'/><path d='M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15Z' fill='white' stroke='%231d1f22' stroke-width='1.6'/><path d='M10 9v2M14 10v1.6M18 11v1.6' fill='none' stroke='%231d1f22' stroke-width='1.6'/></g></svg>")
+      8 3,
+    pointer;
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -897,7 +918,8 @@ img[data-px][data-in][data-loaded] {
   border-radius: 4px;
   box-shadow: var(--shadow-float);
 }
-.somabay-map .leaflet-control-zoom a {
+/* `.leaflet-bar` too: Leaflet's own touch rule (30px squares) would otherwise win. */
+.somabay-map .leaflet-bar.leaflet-control-zoom a {
   width: 40px;
   height: 40px;
   font: 400 20px/40px var(--font-sans);
@@ -1012,29 +1034,48 @@ img[data-px][data-in][data-loaded] {
   }
 }
 
-.somabay-tooltip {
+/* Pin labels on every map: a white pill in small, bold, letter-spaced capitals (the same voice as
+   the gallery's "Open gallery" tag). A label with a second line (a distance or a status) keeps
+   softer rounded corners instead of a full pill. */
+.leaflet-tooltip.somabay-tooltip {
   border: 0;
-  border-radius: 4px;
-  padding: 8px 12px;
+  border-radius: 999px;
+  padding: 6px 11px;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-ink);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 6px 16px -6px rgb(8 46 48 / 0.35);
+}
+.leaflet-tooltip.somabay-tooltip:has(br) {
+  border-radius: 10px;
+  padding: 7px 11px;
+}
+/* No pointer triangle under the pill. */
+.leaflet-tooltip.somabay-tooltip::before {
+  display: none;
 }
 
 /* A pin's small name label (contact offices, while their card is closed). */
-.somabay-tooltip--label {
-  padding: 5px 10px;
-  font-family: var(--font-serif);
-  font-size: 14px;
-  line-height: 1.2;
-  white-space: nowrap;
+.leaflet-tooltip.somabay-tooltip--label {
+  padding: 6px 11px;
 }
 
 .somabay-tooltip strong {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: 15px;
+  font-weight: 700;
+}
+/* The second line: quieter, in ordinary case. */
+.somabay-tooltip span {
+  display: inline-block;
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-slate);
 }
 
 /* Office popups (contact map): a neat white card in the site's type, with hairline rows. */
@@ -1155,6 +1196,25 @@ img[data-px][data-in][data-loaded] {
 
 .office-card__link:hover {
   color: var(--color-turquoise-160) !important;
+}
+
+/* Touch screens: a map pin answers a thumb a little beyond its 28px dot. */
+@media (pointer: coarse) {
+  .somabay-map .leaflet-marker-icon::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* Touch screens: iOS zooms the whole page when a field smaller than 16px takes focus, and the
+   page stays zoomed afterwards. Every text field is 16px there. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
 }
 
 /* Lenis smooth scrolling. */
@@ -1289,104 +1349,40 @@ html.lenis body {
 }
 
 /*
- * Wave hover — the site's signature: on hover/focus, water rises through a button from the
- * bottom, its crest drifting like a swell, then drains on leave. Two layers: a paler back swell
- * that leads, and the full-colour front. `--wave` sets the colour (turquoise by default); add
- * `wave-group` to let an ancestor `.group` trigger it (cards with an arrow inside).
+ * V2 hover fill (replaces the old wave): on hover/focus a button fills with one flat colour, no
+ * swell. `--wave` sets the colour (brand turquoise by default; white for buttons on photos); add
+ * `wave-group` to let an ancestor `.group` trigger it (cards with an arrow inside). The class name is
+ * kept so every button that used the wave now gets the flat fill.
  */
 @layer components {
   .wave {
-    --wave: var(--color-turquoise);
+    --wave: var(--color-aqua);
     position: relative;
     isolation: isolate;
     overflow: hidden;
   }
-  .wave::before,
-  .wave::after {
+  .wave::before {
     content: "";
     position: absolute;
-    inset-inline: -2px;
-    top: -1px;
-    height: calc(100% + 14px);
+    inset: 0;
     z-index: -1;
     pointer-events: none;
     background-color: var(--wave);
-    transform: translateY(102%);
-    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
-    -webkit-mask-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10'%3E%3Cpath d='M0 5 C10 0.5 30 0.5 40 5 S70 9.5 80 5 V10 H0 Z'/%3E%3C/svg%3E"),
-      linear-gradient(#000, #000);
-    mask-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10'%3E%3Cpath d='M0 5 C10 0.5 30 0.5 40 5 S70 9.5 80 5 V10 H0 Z'/%3E%3C/svg%3E"),
-      linear-gradient(#000, #000);
-    -webkit-mask-size:
-      80px 10px,
-      100% calc(100% - 9px);
-    mask-size:
-      80px 10px,
-      100% calc(100% - 9px);
-    -webkit-mask-repeat: repeat-x, no-repeat;
-    mask-repeat: repeat-x, no-repeat;
-    -webkit-mask-position:
-      0 0,
-      0 100%;
-    mask-position:
-      0 0,
-      0 100%;
-  }
-  /* The back swell: paler, a touch ahead, drifting the other way. */
-  .wave::after {
-    opacity: 0.4;
-    transition-duration: 0.45s;
-    -webkit-mask-position:
-      40px 0,
-      0 100%;
-    mask-position:
-      40px 0,
-      0 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
   }
   .wave:is(:hover, :focus-visible, [data-touch-hover])::before,
-  .wave:is(:hover, :focus-visible, [data-touch-hover])::after,
-  .group:is(:hover, :focus-visible, [data-touch-hover]) .wave-group::before,
-  .group:is(:hover, :focus-visible, [data-touch-hover]) .wave-group::after {
-    transform: translateY(-12px);
-    animation: wave-swell 1.3s linear infinite;
+  .group:is(:hover, :focus-visible, [data-touch-hover]) .wave-group::before {
+    opacity: 1;
   }
-  .wave:is(:hover, :focus-visible, [data-touch-hover])::after,
-  .group:is(:hover, :focus-visible, [data-touch-hover]) .wave-group::after {
-    animation-direction: reverse;
-    animation-duration: 1.9s;
-  }
-  /* Touch screens: a tap raises the water while the finger is down, as instant feedback. */
   @media (hover: none) {
-    .wave:active::before,
-    .wave:active::after {
-      transform: translateY(-12px);
-      transition-duration: 0.3s;
+    .wave:active::before {
+      opacity: 1;
+      transition-duration: 0.2s;
     }
   }
-  .wave:disabled::before,
-  .wave:disabled::after {
+  .wave:disabled::before {
     display: none;
-  }
-}
-
-@keyframes wave-swell {
-  to {
-    -webkit-mask-position:
-      80px 0,
-      0 100%;
-    mask-position:
-      80px 0,
-      0 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wave::before,
-  .wave::after {
-    animation: none !important;
-    transition-duration: 0.01s;
   }
 }
 
@@ -1437,6 +1433,37 @@ html.lenis body {
   .wave-underline::after {
     animation: none !important;
   }
+}
+
+/* Form fields on white (EnquiryForm tone="light"): no border at rest, a pale grey-blue fill that
+   deepens a touch on hover; on focus the field turns white with a soft turquoise edge. Errors keep
+   their red edge. */
+[data-form-tone="light"] :is(input, textarea, button).border-ink\/15,
+[data-form-tone="light"] [data-field-box] {
+  background-color: var(--color-sand-100);
+  border-color: transparent;
+}
+[data-form-tone="light"] :is(input, textarea, button).border-ink\/15:hover,
+[data-form-tone="light"] [data-field-box]:hover {
+  background-color: var(--color-sand-200);
+  border-color: transparent;
+}
+[data-form-tone="light"]
+  :is(input, textarea, button).border-ink\/15:is(:focus, [aria-expanded="true"]),
+[data-form-tone="light"] [data-field-box]:focus-within {
+  background-color: #fff;
+  border-color: rgb(8 46 48 / 0.35);
+  box-shadow: 0 0 0 4px rgb(0 178 186 / 0.12);
+}
+[data-form-tone="light"] [data-field-box] :is(input, button) {
+  background-color: transparent;
+}
+[data-form-tone="light"] :is(input, textarea, button).border-ink\/15[aria-invalid="true"],
+[data-form-tone="light"] [data-field-box][data-invalid] {
+  border-color: var(--color-alert);
+}
+[data-form-tone="light"] input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px var(--color-sand-100) inset;
 }
 
 /* Form fields on a deep-teal card (EnquiryForm tone="teal"): a lighter tint of the teal with

@@ -170,7 +170,7 @@ export function HomeEventsSection() {
                           {month.format(date)}
                         </span>
                       </span>
-                      <span className="eyebrow absolute top-3 right-3 rounded-md bg-black/30 px-1.5 py-1 text-[0.5625rem] leading-none font-medium tracking-[0.14em] text-white backdrop-blur-lg sm:top-4 sm:right-4 sm:px-2 sm:text-[0.6875rem] sm:tracking-[0.16em]">
+                      <span className="eyebrow absolute top-3 right-3 rounded-md bg-black/30 px-1.5 py-1 text-[0.625rem] leading-none font-medium tracking-[0.14em] text-white backdrop-blur-lg sm:top-4 sm:right-4 sm:px-2 sm:text-[0.6875rem] sm:tracking-[0.16em]">
                         {card.category}
                       </span>
                     </span>

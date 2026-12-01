@@ -15,7 +15,7 @@ export function AboutHero() {
       aria-labelledby="page-title"
       data-theme-surface="dark"
       data-sticky-hero=""
-      className="relative isolate flex min-h-[max(32rem,min(100svh,61.4vw))] items-end overflow-hidden bg-abyss text-white sm:min-h-[max(36rem,min(100svh,61.4vw))]"
+      className="relative isolate flex h-hero-half items-end overflow-hidden bg-abyss text-white"
     >
       <ResponsiveImage
         asset={aboutHero.image}

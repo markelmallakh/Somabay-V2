@@ -98,7 +98,8 @@ export function MasterplanAerial({ hotspots }: { hotspots: MasterplanHotspot[] }
                       aria-hidden={!on}
                       onClick={() => setOpenId(spot.id)}
                       className={cn(
-                        "group/pin flex items-center rounded-full p-2 transition-[background-color,box-shadow,opacity,scale] duration-500 ease-out-expo",
+                        // The ring around it (`before`) widens the tap area without growing the dot.
+                        "group/pin relative flex items-center rounded-full p-2 transition-[background-color,box-shadow,opacity,scale] duration-500 ease-out-expo before:absolute before:-inset-2 before:rounded-full",
                         on ? "opacity-100" : "pointer-events-none scale-75 opacity-0",
                         selected
                           ? "bg-deep shadow-float"
@@ -199,7 +200,7 @@ export function MasterplanAerial({ hotspots }: { hotspots: MasterplanHotspot[] }
               <button
                 type="button"
                 onClick={() => setOpenId(null)}
-                className="wave absolute top-5 left-5 z-20 grid size-12 place-items-center rounded-md bg-white text-ink shadow-float transition-colors hover:text-white md:hidden"
+                className="wave absolute top-5 left-5 z-20 grid size-12 place-items-center rounded-full bg-white text-ink shadow-float transition-colors hover:text-white md:hidden"
                 aria-label="Close"
               >
                 <Icon name="close" className="size-5" />
@@ -316,7 +317,7 @@ export function MasterplanAerial({ hotspots }: { hotspots: MasterplanHotspot[] }
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:border-aqua hover:bg-aqua hover:text-white"
+                      className="grid size-11 place-items-center rounded-md border border-line transition-colors hover:border-navy hover:bg-navy hover:text-white"
                       onClick={() => step(-1)}
                       aria-label="Previous place"
                     >
@@ -324,7 +325,7 @@ export function MasterplanAerial({ hotspots }: { hotspots: MasterplanHotspot[] }
                     </button>
                     <button
                       type="button"
-                      className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:border-aqua hover:bg-aqua hover:text-white"
+                      className="grid size-11 place-items-center rounded-md border border-line transition-colors hover:border-navy hover:bg-navy hover:text-white"
                       onClick={() => step(1)}
                       aria-label="Next place"
                     >
@@ -354,7 +355,7 @@ export function MasterplanAerial({ hotspots }: { hotspots: MasterplanHotspot[] }
             data-autofocus
             onClick={() => setTour(null)}
             aria-label="Close the 360 tour"
-            className="wave absolute top-4 right-4 grid size-12 place-items-center rounded-md border border-white/40 glass text-white transition-colors duration-500 [--wave:#fff] hover:text-ink"
+            className="wave absolute top-4 right-4 grid size-12 place-items-center rounded-full border border-white/40 glass text-white transition-colors duration-500 [--wave:#fff] hover:text-ink"
           >
             <Icon name="close" className="size-5" />
           </button>

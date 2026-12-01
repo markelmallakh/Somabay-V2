@@ -126,14 +126,15 @@ export function NeighborhoodSectionNav({
             );
           })}
         </ul>
+        {/* A quiet bordered pill, no arrow: a thin dark border that fills on hover. */}
         {cta ? (
           <Button
             href={cta.href}
             external={cta.external}
-            icon={cta.external ? "arrow-up-right" : undefined}
-            variant="primary"
+            icon={null}
+            variant="outline"
             size="sm"
-            className="shrink-0"
+            className="shrink-0 text-ink [&>span]:h-8 [&>span]:border-ink [&>span]:px-4 sm:[&>span]:h-9"
           >
             {cta.label}
           </Button>

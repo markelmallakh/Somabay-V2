@@ -13,6 +13,7 @@ import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { Container } from "@/components/layout/Container";
+import { PhoneSheet } from "@/components/sections/live/PhoneSheet";
 import { GoogleMapsButton } from "@/components/ui/GoogleMapsButton";
 import { Icon } from "@/components/ui/Icon";
 
@@ -347,7 +348,7 @@ export function JourneyMap() {
         </svg>
         <span ref={fromPin} aria-hidden className="absolute top-0 left-0">
           <span className="journey-pin journey-pin--origin" />
-          <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full bg-deep-orange px-2.5 py-1 text-body-xs font-semibold whitespace-nowrap text-white shadow-[0_4px_12px_rgb(245_128_37/0.35)]">
+          <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full bg-deep-orange px-2.5 py-1 text-body-xs font-semibold whitespace-nowrap text-white shadow-[0_6px_16px_-6px_rgb(8_46_48/0.35)]">
             {originLabel(origin)}
           </span>
         </span>
@@ -361,7 +362,7 @@ export function JourneyMap() {
         </span>
       </div>
 
-      <Container className="pointer-events-none relative z-[1000] flex h-full items-start pt-4 sm:pt-8 md:items-center md:pt-0">
+      <Container className="pointer-events-none relative z-[1000] flex h-full items-start pt-[calc(var(--header-bar)+0.75rem)] md:items-center md:pt-0">
         <div
           ref={card}
           // Phones: a compact card (tighter padding, smaller type) so the route stays in view.
@@ -375,7 +376,8 @@ export function JourneyMap() {
           </div>
 
           {open ? (
-            <div className="flex flex-col gap-3 border-t border-white/30 pt-4">
+            // Tablets and up: the picker opens on the card. Phones get a bottom sheet (below).
+            <div className="hidden flex-col gap-3 border-t border-white/30 pt-4 md:flex">
               {/* The picker sits on the card itself: white type, sun-yellow accents. */}
               <div className="flex items-end justify-between gap-4 border-b border-white/30">
                 <div role="tablist" className="flex gap-4 text-body-xs">
@@ -434,14 +436,19 @@ export function JourneyMap() {
                       role="option"
                       aria-selected={item.id === origin.id}
                       onClick={() => choose(item)}
+                      // The chosen city: bold white with a turquoise check (no fill, so it never
+                      // reads as another search box); the rest brighten on hover.
                       className={cn(
-                        "w-full rounded-md px-2 py-2 text-left text-body-xs transition-colors",
+                        "flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-left text-body-xs transition-colors",
                         item.id === origin.id
-                          ? "bg-sun/25 text-white"
-                          : "text-white/85 hover:bg-white/10 hover:text-white",
+                          ? "font-semibold text-white"
+                          : "text-white/70 hover:text-white",
                       )}
                     >
                       {item.name}
+                      {item.id === origin.id ? (
+                        <Icon name="check" className="size-4 shrink-0 text-aqua" />
+                      ) : null}
                     </button>
                   </li>
                 ))}
@@ -450,32 +457,33 @@ export function JourneyMap() {
                 ) : null}
               </ul>
             </div>
-          ) : (
-            <div className="flex flex-col gap-3 sm:gap-5">
-              {/* Phones: a hairline above only; the card ends with the route. */}
-              <div className="flex items-end justify-between gap-4 border-t border-white/30 pt-3 sm:border-y sm:py-5">
-                <div className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
-                  <span className="truncate font-serif text-body-lg leading-[1.2] sm:text-heading-6">
-                    {origin.name}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-body-sm text-white/90 sm:text-body-md">
-                    <Icon name={origin.mode} className="size-4 text-sun sm:size-4.5" />
-                    {formatDuration(origin.minutes)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  onClick={() => setOpen(true)}
-                  className="shrink-0 pb-1 text-body-xs font-semibold tracking-label text-sun uppercase underline decoration-sun/60 underline-offset-4 transition-colors hover:decoration-sun"
-                >
-                  {journeyIntro.chooseLabel}
-                </button>
+          ) : null}
+          {/* The chosen route; on phones it stays in place while the sheet is open. */}
+          <div className={cn("flex flex-col gap-3 sm:gap-5", open && "md:hidden")}>
+            {/* Phones: a hairline above only; the card ends with the route. */}
+            <div className="flex items-end justify-between gap-4 border-t border-white/30 pt-3 sm:border-y sm:py-5">
+              <div className="flex min-w-0 flex-col gap-1 sm:gap-1.5">
+                <span className="truncate font-serif text-body-lg leading-[1.2] sm:text-heading-6">
+                  {origin.name}
+                </span>
+                <span className="flex items-center gap-1.5 text-body-sm text-white/90 sm:text-body-md">
+                  <Icon name={origin.mode} className="size-4 text-sun sm:size-4.5" />
+                  {formatDuration(origin.minutes)}
+                </span>
               </div>
-              {/* Phones show this at the foot of the map instead (below). */}
-              <GoogleMapsButton className="hidden sm:inline-flex" href={directionsHref} />
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen(true)}
+                // Phones: a taller, wider tap area than the label itself.
+                className="-my-2 -mr-2 shrink-0 px-2 py-3 text-body-xs font-semibold tracking-label text-sun uppercase underline decoration-sun/60 underline-offset-4 transition-colors hover:decoration-sun sm:m-0 sm:p-0 sm:pb-1"
+              >
+                {journeyIntro.chooseLabel}
+              </button>
             </div>
-          )}
+            {/* Phones show this at the foot of the map instead (below). */}
+            <GoogleMapsButton className="hidden sm:inline-flex" href={directionsHref} />
+          </div>
         </div>
       </Container>
 
@@ -484,6 +492,84 @@ export function JourneyMap() {
         href={directionsHref}
         className="absolute bottom-5 left-1/2 z-[1000] -translate-x-1/2 shadow-float sm:hidden"
       />
+
+      {/* Phones: the city picker as a bottom sheet, on white: the two lists as a switch, a search
+          field, then each city with its travel time; the chosen one carries a turquoise check. */}
+      <PhoneSheet open={open} onClose={() => setOpen(false)} label={journeyIntro.chooseLabel}>
+        <div className="flex flex-col gap-4">
+          <p className="pr-10 font-serif text-heading-6 leading-none uppercase">
+            {journeyIntro.chooseLabel}
+          </p>
+          <div role="tablist" className="flex gap-1 rounded-full bg-sand-100 p-1">
+            {(["global", "egypt"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={cn(
+                  "min-h-10 flex-1 rounded-full text-body-xs font-semibold tracking-[0.06em] uppercase transition-[background-color,color,box-shadow] duration-500",
+                  tab === key
+                    ? "bg-white text-ink shadow-[0_2px_8px_-2px_rgb(29_31_34/0.15)]"
+                    : "text-slate",
+                )}
+              >
+                {journeyIntro.tabs[key]}
+              </button>
+            ))}
+          </div>
+          <label className="flex h-12 items-center gap-2.5 rounded-full bg-sand-100 px-4">
+            <Icon name="search" className="size-4 shrink-0 text-slate" />
+            <span className="sr-only">{journeyIntro.fromLabel}</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={journeyIntro.searchLabel}
+              // 16px: iOS zooms the page when a smaller field takes focus.
+              className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-slate"
+            />
+          </label>
+          <ul
+            role="listbox"
+            aria-label={journeyIntro.fromLabel}
+            className="-mt-1 flex h-[46svh] flex-col overflow-y-auto overscroll-contain"
+          >
+            {options.map((item) => {
+              const chosen = item.id === origin.id;
+              return (
+                <li key={item.id} className="border-b border-line last:border-b-0">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={chosen}
+                    onClick={() => choose(item)}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left"
+                  >
+                    <span
+                      className={cn(
+                        "min-w-0 truncate text-body-md",
+                        chosen ? "font-semibold text-ink" : "text-ink/80",
+                      )}
+                    >
+                      {item.name}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-body-xs text-slate">
+                      <Icon name={item.mode} className="size-4" />
+                      {formatDuration(item.minutes)}
+                      {chosen ? <Icon name="check" className="size-4 text-turquoise" /> : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+            {options.length === 0 ? (
+              <li className="py-3 text-body-sm text-slate">No matches</li>
+            ) : null}
+          </ul>
+        </div>
+      </PhoneSheet>
     </section>
   );
 }

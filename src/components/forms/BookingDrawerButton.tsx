@@ -37,7 +37,7 @@ export function BookingDrawerButton({
 
   return (
     <>
-      <Button type="button" variant="primary" onClick={() => setOpen(true)}>
+      <Button type="button" variant="turquoise" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label={title} variant="drawer">

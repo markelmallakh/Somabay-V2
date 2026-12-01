@@ -1,12 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { MapPlace } from "@/types/content";
 import { PlacesMap } from "@/components/map/PlacesMap";
 import { GoogleMapsButton } from "@/components/ui/GoogleMapsButton";
 
 type Destination = MapPlace & { distance: string };
+
+/** Entrance: the map opens out from a smaller, rounder frame while it settles from a slight zoom;
+ * then the list card slides in from the right with its destinations rising one by one. */
+const EASE = [0.16, 1, 0.3, 1] as const;
+const VIEW = { once: true, amount: 0.3 } as const;
+const listVariants = {
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.09, delayChildren: 0.75 } },
+};
+const itemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+};
 
 type LocationExplorerProps = {
   /** Fit the places closely, leaving room for the list panel (see PlacesMap). */
@@ -38,19 +52,36 @@ export function LocationExplorer({ origin, destinations, fitTight }: LocationExp
   const toggle = (id: string) => setSelected((current) => (current === id ? null : id));
 
   return (
-    <div className="relative">
-      <PlacesMap
-        places={destinations}
-        origin={origin}
-        selectedId={selected}
-        onSelect={(id) => setSelected((current) => (current === id ? null : id))}
-        label={`Map of ${origin.name} and nearby destinations`}
-        // Phones: a tall 4:5 frame (the tabs sit over its top).
-        className="aspect-[4/5] rounded-md sm:aspect-[2/1]"
-        fitTight={fitTight}
-        insetRight={fitTight ? 352 : 0}
-        phoneInsetTop={80}
-      />
+    <m.div className="relative" initial="hidden" whileInView="shown" viewport={VIEW}>
+      <m.div
+        variants={{
+          hidden: { clipPath: "inset(7% 5% 7% 5% round 48px)" },
+          shown: {
+            clipPath: "inset(0% 0% 0% 0% round 16px)",
+            transition: { duration: 1.4, ease: EASE },
+          },
+        }}
+      >
+        <m.div
+          variants={{
+            hidden: { scale: 1.12 },
+            shown: { scale: 1, transition: { duration: 1.8, ease: EASE } },
+          }}
+        >
+          <PlacesMap
+            places={destinations}
+            origin={origin}
+            selectedId={selected}
+            onSelect={(id) => setSelected((current) => (current === id ? null : id))}
+            label={`Map of ${origin.name} and nearby destinations`}
+            // Phones: a tall 4:5 frame (the tabs sit over its top).
+            className="aspect-[4/5] rounded-md sm:aspect-[2/1]"
+            fitTight={fitTight}
+            insetRight={fitTight ? 352 : 0}
+            phoneInsetTop={80}
+          />
+        </m.div>
+      </m.div>
       {/* Phones: tabs over the top of the map (its zoom buttons sit bottom-left). */}
       <div className="absolute inset-x-2 top-2 z-[1000] md:hidden">
         <ul className="scrollbar-none flex divide-x divide-line overflow-x-auto rounded-md bg-white/95 shadow-float backdrop-blur-sm">
@@ -85,10 +116,16 @@ export function LocationExplorer({ origin, destinations, fitTight }: LocationExp
       </div>
 
       {/* Tablets and desktop: the list card. */}
-      <div className="relative z-10 mx-4 -mt-12 hidden rounded-md bg-white p-4 shadow-card sm:mx-8 md:block lg:absolute lg:top-1/2 lg:right-8 lg:mx-0 lg:mt-0 lg:w-80 lg:-translate-y-1/2">
-        <ul className="flex flex-col gap-1">
+      <m.div
+        variants={{
+          hidden: { opacity: 0, x: 60 },
+          shown: { opacity: 1, x: 0, transition: { duration: 1, delay: 0.5, ease: EASE } },
+        }}
+        className="relative z-10 mx-4 -mt-12 hidden rounded-md bg-white p-4 shadow-card sm:mx-8 md:block lg:absolute lg:top-1/2 lg:right-8 lg:mx-0 lg:mt-0 lg:w-80 lg:-translate-y-1/2"
+      >
+        <m.ul className="flex flex-col gap-1" variants={listVariants}>
           {destinations.map((destination) => (
-            <li key={destination.id}>
+            <m.li key={destination.id} variants={itemVariants}>
               <button
                 type="button"
                 onClick={() => toggle(destination.id)}
@@ -110,11 +147,13 @@ export function LocationExplorer({ origin, destinations, fitTight }: LocationExp
                   </span>
                 </span>
               </button>
-            </li>
+            </m.li>
           ))}
-        </ul>
-        <GoogleMapsButton href={mapsHref} tone="light" className="mt-4 ml-3" />
-      </div>
-    </div>
+          <m.li variants={itemVariants}>
+            <GoogleMapsButton href={mapsHref} tone="light" className="mt-4 ml-3" />
+          </m.li>
+        </m.ul>
+      </m.div>
+    </m.div>
   );
 }

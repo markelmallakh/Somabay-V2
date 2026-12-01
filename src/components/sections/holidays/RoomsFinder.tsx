@@ -5,11 +5,10 @@ import type { HotelRoom } from "@/types/content";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { PriceFrom } from "@/components/ui/PriceFrom";
 import { PRICE_PLACEHOLDER } from "@/lib/price";
 import { type FilterState, matchesFilters } from "@/components/ui/FilterPanel";
-import { MobileFilters } from "./MobileFilters";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { AmenityIcon } from "@/components/ui/AmenityIcon";
 
@@ -82,93 +81,104 @@ export function RoomsFinder({
   );
 
   return (
-    <div className="grid gap-4 sm:gap-6 lg:grid-cols-[20rem_1fr] lg:gap-8">
-      <div className="max-md:hidden lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-        {/* Phones: no filters here (the rooms swipe, and the booking bar holds the foot). */}
-        <MobileFilters groups={groups} value={filters} onChange={setFilters} phoneChip={false} />
-      </div>
-      {/* Phones: compact room cards in a swipe row, about one and a half to a screen, instead of a
-          long stack. */}
-      <ul className="flex max-sm:swipe-row-half sm:flex-col sm:gap-4 md:gap-5" aria-live="polite">
+    <div className="flex flex-col gap-5 sm:gap-6">
+      {/* The filters in one row (phones: none, the rooms swipe and the booking bar holds the foot);
+          the rooms take the full width under them. */}
+      <FilterBar groups={groups} value={filters} onChange={setFilters} className="hidden md:flex" />
+      {/* Phones: room cards in a swipe row, about one and a half to a screen; larger screens: two
+          wide cards to a row. Each card opens with its photo edge to edge, the guests on it in a
+          glass badge, then the name, the room's view and amenities in an even (borderless) table,
+          and the price beside Book now at the foot. */}
+      <ul
+        className="flex max-sm:swipe-row-half sm:grid sm:grid-cols-2 sm:gap-4 md:gap-5"
+        aria-live="polite"
+      >
         {visible.map((room) => (
-          <li key={room.name}>
-            <article className="group grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-md bg-white sm:grid-cols-[1fr_17rem] sm:grid-rows-none">
-              <div className="flex flex-col gap-3 p-3.5 sm:gap-5 sm:p-6 md:p-8">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <h3 className="font-serif text-body-lg leading-tight sm:text-heading-5">
+          <li key={room.name} className="max-sm:w-[78vw] max-sm:shrink-0 max-sm:snap-start">
+            <article className="group flex h-full flex-col overflow-hidden rounded-media bg-white">
+              <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10]">
+                <ResponsiveImage
+                  asset={room.image}
+                  sizes="(min-width: 640px) 48vw, 78vw"
+                  fill
+                  className="transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.05]"
+                />
+                <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-[0.6875rem] leading-none font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md sm:top-5 sm:left-5">
+                  <Icon name={occupancy(room.guests).icon} className="size-3.5" />
+                  {rental ? `Up to ${room.guests} guests` : occupancy(room.guests).label}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-7">
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-serif text-heading-6 leading-tight sm:text-heading-4">
                     {room.name}
                   </h3>
-                  <Chip accent="twilight">
-                    <Icon name={occupancy(room.guests).icon} className="size-3.5" />
-                    {rental ? `Up to ${room.guests} guests` : occupancy(room.guests).label}
-                  </Chip>
+                  {rental && (room.bedrooms !== undefined || room.size) ? (
+                    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-xs text-slate sm:text-body-sm">
+                      {room.bedrooms !== undefined ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="bed-min" strokeWidth={1.5} className="size-4 text-ink" />
+                          {bedroomsLabel(room.bedrooms)}
+                        </span>
+                      ) : null}
+                      {room.size ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="area-min" strokeWidth={1.5} className="size-4 text-ink" />
+                          {room.size} m²
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
                 </div>
-                {rental && (room.bedrooms !== undefined || room.size) ? (
-                  <p className="-mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-xs text-slate sm:-mt-2 sm:text-body-sm">
-                    {room.bedrooms !== undefined ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Icon name="bed-min" strokeWidth={1.5} className="size-4 text-ink" />
-                        {bedroomsLabel(room.bedrooms)}
-                      </span>
-                    ) : null}
-                    {room.size ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Icon name="area-min" strokeWidth={1.5} className="size-4 text-ink" />
-                        {room.size} m²
-                      </span>
-                    ) : null}
-                  </p>
-                ) : null}
-                {/* The room's view first, then what's in the room (phones: the first four, as
-                    small icons in a row). */}
-                <ul className="grid grid-cols-4 gap-1 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-4">
+                {/* The view first, then what's in the room, in equal columns (phones: the first
+                    four). */}
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-6 sm:gap-y-4 lg:grid-cols-3">
                   {[viewLabel[room.view], ...room.amenities].map((amenity, index) => (
                     <li
                       key={amenity}
                       className={cn(
-                        "flex flex-col items-center gap-0.5 text-center text-[0.5625rem] leading-tight text-slate sm:gap-1.5 sm:text-body-xs",
+                        "flex min-w-0 items-center gap-2 text-body-xs leading-tight text-ink sm:gap-2.5 sm:text-body-sm",
                         index > 3 && "max-sm:hidden",
                       )}
                     >
-                      <AmenityIcon amenity={amenity} className="size-3.5 text-ink sm:size-4.5" />
+                      <AmenityIcon amenity={amenity} tone="duo" className="size-5 sm:size-6" />
                       {amenity}
                     </li>
                   ))}
                 </ul>
                 {bookingHref ? (
-                  // Phones: the price, then Book now on the right; larger screens: Book now first.
-                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 sm:flex-wrap sm:justify-start sm:gap-x-5 sm:gap-y-3 sm:border-0 sm:pt-0">
+                  // Phones: the cards are narrow (one and a half to a screen), so the price sits
+                  // on one line over a full-width button instead of squeezing beside it.
+                  <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-end sm:justify-between sm:pt-6">
                     <PriceFrom
                       amount={room.priceFrom ?? PRICE_PLACEHOLDER}
-                      size="compact"
-                      className="sm:order-last"
+                      size="line"
+                      className="sm:hidden"
+                    />
+                    <PriceFrom
+                      amount={room.priceFrom ?? PRICE_PLACEHOLDER}
+                      size="stacked"
+                      className="hidden sm:flex"
                     />
                     <Button
                       href={bookingHref}
                       external
-                      variant="outline"
+                      variant="turquoise"
                       size="sm"
+                      icon="arrow-up-right"
                       aria-label={`Book the ${room.name}`}
-                      className="self-auto text-turquoise-160"
+                      className="max-sm:w-full sm:self-auto"
                     >
                       Book now
                     </Button>
                   </div>
                 ) : null}
               </div>
-              <div className="relative order-first aspect-[4/3] overflow-hidden sm:order-none sm:aspect-auto sm:min-h-56">
-                <ResponsiveImage
-                  asset={room.image}
-                  sizes="(min-width: 640px) 17rem, 62vw"
-                  fill
-                  className="transition-transform duration-[1600ms] ease-out-expo group-hover:scale-[1.05]"
-                />
-              </div>
             </article>
           </li>
         ))}
         {visible.length === 0 ? (
-          <li className="w-full shrink-0 rounded-md bg-white p-6 text-center text-slate sm:p-10">
+          <li className="w-full shrink-0 rounded-media bg-white p-6 text-center text-slate sm:p-10">
             {rental ? "No homes match these filters." : "No rooms match these filters."}
           </li>
         ) : null}

@@ -282,14 +282,14 @@ export function EnquiryForm({
             {state.message}
           </p>
         ) : null}
-        {/* A large submit (two thirds of the form wide, or all of it when compact); its small print under it. */}
+        {/* A large submit (two thirds of the form wide, half of it when compact); its small print under it. */}
         <div className="flex flex-col items-start gap-3">
           <Button
             type="submit"
-            variant={tone === "teal" ? "orange" : "solid"}
+            variant={tone === "teal" ? "light" : "turquoise"}
             size="lg"
             disabled={pending}
-            className={cn("w-full", !compact && "sm:w-2/3")}
+            className={cn("w-full", compact ? "sm:w-1/2" : "sm:w-2/3")}
           >
             {pending ? "Sending…" : definition.submitLabel}
           </Button>

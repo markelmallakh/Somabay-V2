@@ -6,7 +6,8 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { Reveal } from "@/components/animations/Reveal";
 import { ScrollRevealText } from "@/components/animations/ScrollRevealText";
-import { GalleryCarousel } from "@/components/media/GalleryCarousel";
+import { GalleryGrid } from "@/components/media/GalleryGrid";
+import { SectionHeading } from "@/components/layout/SectionHeading";
 import { ScrollExpandVideo } from "@/components/media/ScrollExpandVideo";
 import { Button } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -51,7 +52,7 @@ export function ActivitySections({
           />
           {/* The page's call to action sits under the overview (the hero carries only the title). */}
           <Reveal className="mt-6 sm:mt-10">
-            <Button href={cta?.href ?? routes.contact} variant="primary">
+            <Button href={cta?.href ?? routes.contact} variant="turquoise" icon="arrow-up-right">
               {cta?.label ?? "Let’s talk"}
             </Button>
           </Reveal>
@@ -70,7 +71,6 @@ export function ActivitySections({
                 href={rows.aside.href}
                 variant="outline"
                 icon="download"
-                className="border-deep text-turquoise"
                 // Downloads only once a real PDF is linked (a "#" placeholder would save the page).
                 download={rows.aside.href.endsWith(".pdf") || undefined}
               >
@@ -111,11 +111,7 @@ export function ActivitySections({
       {/* Packages on deep turquoise: cards with a framed photo, rising in one after another.
           No prices (confirmed at booking). */}
       {packages ? (
-        <Section
-          tone="abyss"
-          aria-labelledby="packages-title"
-          className="overflow-hidden bg-turquoise-160"
-        >
+        <Section tone="abyss" aria-labelledby="packages-title" className="bg-mesh overflow-hidden">
           <Container>
             <HeadingRow
               id="packages-title"
@@ -129,19 +125,20 @@ export function ActivitySections({
       ) : null}
 
       {/* The gallery always comes last, right before the booking form. */}
-      <Section tone="white" aria-labelledby="gallery-title" className="overflow-hidden">
+      <Section tone="white" aria-labelledby="gallery-title">
         <Container>
-          <HeadingRow
+          <SectionHeading
             id="gallery-title"
             eyebrow="Gallery"
             title={sections.galleryTitle ?? `${activity.title} in Pictures`}
+            align="center"
+          />
+          <GalleryGrid
+            images={activity.gallery}
+            label={`${activity.title} gallery`}
+            className="mt-8 sm:mt-12"
           />
         </Container>
-        <GalleryCarousel
-          images={activity.gallery}
-          label={`${activity.title} gallery`}
-          className="mt-6 sm:mt-12"
-        />
       </Section>
 
       {booking ? (

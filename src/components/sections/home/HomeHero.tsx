@@ -24,8 +24,9 @@ export function HomeHero() {
       />
 
       <Container className="pointer-events-none relative flex flex-1 flex-col justify-between gap-10 pt-[calc(var(--header-height)+clamp(3rem,12vh,8.75rem))] pb-18 sm:pb-28 lg:flex-row lg:items-end lg:justify-end lg:pb-8">
-        {/* The headline sits centred in the hero; the start cards hold the bottom-right corner. */}
-        <div className="pointer-events-auto text-center lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2">
+        {/* The headline sits centred in the hero on phones and desktop (tablets keep it above the
+            start cards); the cards hold the bottom-right corner. */}
+        <div className="pointer-events-auto text-center max-sm:absolute max-sm:inset-x-gutter max-sm:top-1/2 max-sm:-translate-y-1/2 lg:absolute lg:inset-x-0 lg:top-1/2 lg:-translate-y-1/2">
           <Reveal delay={0.2} distance={16} className="flex justify-center">
             <Eyebrow>{hero.eyebrow}</Eyebrow>
           </Reveal>
@@ -39,8 +40,9 @@ export function HomeHero() {
             {hero.title}
           </SplitHeading>
         </div>
-        {/* The start choices: three portrait cards, bottom-right, opposite the Day/Night toggle. */}
-        <div className="pointer-events-auto w-full lg:w-auto">
+        {/* The start choices: three portrait cards, bottom-right, opposite the Day/Night toggle.
+            Not on phones, where the header's three tabs already offer the same choices. */}
+        <div className="pointer-events-auto w-full max-sm:hidden lg:w-auto">
           <StartCards label={hero.startLabel} options={hero.startOptions} />
         </div>
       </Container>

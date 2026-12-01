@@ -2,15 +2,21 @@ import { cn } from "@/lib/utils";
 import { LOGO_VIEWBOX, markPaths, wordmarkPaths } from "./logo-paths";
 
 type LogoProps = {
-  /** `brand`: turquoise mark + cool-gray wordmark (light grounds). `light`: all white. */
-  tone?: "brand" | "light";
+  /** `brand`: turquoise mark + cool-gray wordmark (light grounds, outside the header). */
+  /** `light`: all white. `dark`: all ink (the header's white sheets; it never shows turquoise). */
+  /** `menu`: over the open menu (ink on the phone sheet, white over the desktop veil). */
+  tone?: "brand" | "light" | "dark" | "menu";
   className?: string;
   title?: string;
 };
 
 const tones = {
-  brand: { mark: "fill-turquoise", word: "fill-cool-grey" },
+  // On light grounds the turquoise icon with the grey wordmark; over photos and dark grounds the
+  // whole logo in white, as one.
+  brand: { mark: "fill-aqua", word: "fill-cool-grey" },
   light: { mark: "fill-white", word: "fill-white" },
+  dark: { mark: "fill-ink", word: "fill-ink" },
+  menu: { mark: "fill-ink lg:fill-white", word: "fill-ink lg:fill-white" },
 } as const;
 
 export function Logo({ tone = "brand", className, title = "Somabay" }: LogoProps) {

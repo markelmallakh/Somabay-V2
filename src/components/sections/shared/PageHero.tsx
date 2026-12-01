@@ -29,8 +29,11 @@ type MediaHeroProps = BaseProps & {
   variant: "split" | "centered";
   media: MediaAsset;
   playback?: VideoPlayback;
-  /** `screen` fills the viewport; `band` is a shorter banner. */
-  height?: "screen" | "band";
+  /**
+   * `screen` fills the viewport; `half` is the "half height hero" (`h-hero-half`, for inner
+   * pages); `band` is a shorter banner.
+   */
+  height?: "screen" | "half" | "band";
   /** Phones: where the copy sits in the photo; `end` lowers it to the photo's foot. */
   phonePlacement?: "center" | "end";
 };
@@ -137,8 +140,13 @@ export function PageHero(props: PageHeroProps) {
       // Holds in place while the page's content scrolls up over it (see SiteMotion).
       data-sticky-hero=""
       className={cn(
-        "frame-panel relative isolate flex overflow-hidden bg-abyss text-white",
-        height === "screen" ? "h-svh min-h-[40rem]" : "h-[60svh] max-h-[42rem] min-h-[30rem]",
+        // Full width, edge to edge, like the homepage hero.
+        "relative isolate flex overflow-hidden bg-abyss text-white",
+        height === "screen"
+          ? "h-svh min-h-[40rem]"
+          : height === "half"
+            ? "h-hero-half"
+            : "h-[60svh] max-h-[42rem] min-h-[30rem]",
       )}
     >
       <Parallax mode="hero" amount={10} className="absolute inset-0 -z-20">
@@ -158,7 +166,9 @@ export function PageHero(props: PageHeroProps) {
           the eyebrow and title readable on bright photos. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-black/35 sm:hidden"
+        // Larger screens: a lighter veil all over, so bright photos (aerials, beaches) keep the
+        // header and the copy readable.
+        className="pointer-events-none absolute inset-0 -z-10 bg-black/35 sm:bg-black/20"
       />
 
       {/* Phones: the copy centred in the photo, both ways (or lowered to its foot); larger

@@ -1,5 +1,6 @@
 import { contactCta } from "@/content/home";
 import { image } from "@/lib/media";
+import { cn } from "@/lib/utils";
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/animations/Reveal";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
@@ -17,14 +18,15 @@ const titleLines = [titleWords.slice(0, -2).join(" "), titleWords.slice(-2).join
 /**
  * Contact CTA: a centred invitation over an aerial of the bay, under a deep sea-navy wash that
  * fades out from left to right. The photo card sits on the pale grey-blue ground inside the page
- * padding, and opens out from a narrower, rounder card to that padding as it scrolls into view.
+ * padding (or on white, `ground="white"`, after a white section), and opens out from a narrower,
+ * rounder card to that padding as it scrolls into view.
  */
-export function ContactCta() {
+export function ContactCta({ ground = "pale" }: { ground?: "pale" | "white" }) {
   return (
     <section
       aria-labelledby="cta-title"
       data-theme-surface="light"
-      className="bg-sand-100 py-section"
+      className={cn("py-section", ground === "white" ? "bg-white" : "bg-sand-100")}
     >
       <Container>
         <div

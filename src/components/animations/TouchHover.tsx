@@ -14,8 +14,8 @@ const hydrated = (element: Element) =>
   Object.keys(element).some((key) => key.startsWith("__reactFiber"));
 
 /**
- * Hover for touch screens. Phones can't hover, so the card or row passing through the middle band
- * of the screen gets the hover state instead (`data-touch-hover`, which every `hover:` and
+ * Hover for touch screens. Phones can't hover, so every card or row on screen gets the hover
+ * state instead (`data-touch-hover`, which every `hover:` and
  * `group-hover:` utility also answers to — see the `hover` variant in globals.css): photos settle
  * into their zoom, hidden captions slide up and "Discover" bars fill as the visitor scrolls, then
  * ease back as the card moves on. Mounted once in the root layout; does nothing on devices that
@@ -35,8 +35,8 @@ export function TouchHover() {
     const main = document.getElementById("main-content");
     if (!main) return () => document.removeEventListener("touchstart", noop);
 
-    // A small window in the middle of the screen (12% tall, 36% wide): whatever crosses it is
-    // "hovered".
+    // Everything on screen is "hovered" (bar a slim band at the top and foot, so cards settle in
+    // just after they enter): nothing a phone visitor can see stays hidden behind a hover.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -45,9 +45,7 @@ export function TouchHover() {
           else element.removeAttribute("data-touch-hover");
         }
       },
-      // The middle of the screen both ways, so in a sideways row only the card being swiped
-      // into the centre lights up (not the whole row at once).
-      { rootMargin: "-44% -32% -44% -32%" },
+      { rootMargin: "-8% 0% -8% 0%" },
     );
 
     const watched = new WeakSet<Element>();

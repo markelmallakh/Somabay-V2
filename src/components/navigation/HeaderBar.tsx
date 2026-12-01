@@ -110,12 +110,13 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
 
   const backdropOverHero = hasDarkHero(pathname) && !solid && !megaOpen;
   const overHero = backdropOverHero && !menuOpen;
-  // Past the top the bar sits on a dark frosted gradient, so it keeps the white look it has over
-  // the hero. A mega menu or phone panel still turns it into one white sheet with its panel.
-  const darkBar = solid && !menuOpen && !megaOpen;
-  // Light (white) header over a dark hero, on the dark scrolled bar, and over the open menu's deep
-  // turquoise screen.
-  const onDark = overHero || darkBar || menuOpen;
+  // One header everywhere: white, on a dark frosted gradient (over a dark hero at the top of the
+  // page, its softer shade instead). A mega menu or phone panel still turns it into one white
+  // sheet with its panel.
+  const darkBar = !backdropOverHero && !menuOpen && !megaOpen;
+  // Light (white) header over a dark hero and on the dark frosted bar. With the menu open: dark on
+  // the phone menu's pale grey-blue sheet, white over the dark veil above the desktop menu panel.
+  const onDark = overHero || darkBar;
 
   // The phone tab panel closes on navigation and Escape, and holds the page still while open.
   const [panelPath, setPanelPath] = useState(pathname);
@@ -202,11 +203,13 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
             backdropOverHero ? "opacity-100" : "opacity-0",
           )}
         />
-        {/* Past the top: a dark frosted gradient, deepest at the top, that runs on below the bar
-            and fades out (blur too) with no edge, so the white header reads over any section. */}
+        {/* Everywhere but over a dark hero: a dark frosted gradient, deepest at the top, that runs
+            on below the bar and fades out (blur too) with no edge, so the white header reads over
+            any section, light or dark. Phones and tablets hold the shade a little deeper through
+            the tabs row, whose small white labels would otherwise sit on its faint tail. */}
         <div
           className={cn(
-            "absolute inset-x-0 top-0 h-[calc(100%+4rem)] bg-[linear-gradient(to_bottom,rgb(0_0_0/0.35)_0%,rgb(0_0_0/0.26)_35%,rgb(0_0_0/0.13)_65%,rgb(0_0_0/0.04)_85%,transparent_100%)] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] backdrop-blur-md transition-opacity duration-500 ease-in-out",
+            "absolute inset-x-0 top-0 h-[calc(100%+4rem)] bg-[linear-gradient(to_bottom,rgb(0_0_0/0.38)_0%,rgb(0_0_0/0.31)_40%,rgb(0_0_0/0.17)_68%,rgb(0_0_0/0.05)_86%,transparent_100%)] [mask-image:linear-gradient(to_bottom,black_0%,black_62%,transparent_100%)] backdrop-blur-md transition-opacity duration-500 ease-in-out max-lg:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.44)_0%,rgb(0_0_0/0.4)_40%,rgb(0_0_0/0.32)_62%,rgb(0_0_0/0.1)_86%,transparent_100%)]",
             darkBar ? "opacity-100" : "opacity-0",
           )}
         />
@@ -227,7 +230,7 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
         className={cn(
           "fixed inset-x-0 top-0 z-40 transition-[transform,color] duration-500 ease-in-out",
           hidden && "-translate-y-full",
-          onDark ? "text-white" : "text-ink",
+          menuOpen ? "text-ink lg:text-white" : onDark ? "text-white" : "text-ink",
         )}
       >
         {/* Logo bar: menu and search on the left, the logo centred, weather, language and the
@@ -248,22 +251,21 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
               className={cn(
                 // At least 44px tall so it is an easy thumb target on phones.
                 "group relative z-10 -my-2 flex min-h-11 shrink-0 items-center gap-2.5 py-2 transition-colors duration-500 sm:gap-3",
-                // White over a hero, on the dark scrolled bar and with the menu open; black on the
-                // white sheet of an open dropdown; turquoise at the top of light pages.
+                // White over a hero and on the dark frosted bar; black with the menu open and on
+                // the white sheet of an open dropdown.
                 menuOpen
-                  ? "hover:text-sun focus-visible:text-sun"
+                  ? "text-ink hover:text-turquoise focus-visible:text-turquoise lg:text-white lg:hover:text-aqua lg:focus-visible:text-aqua"
                   : darkBar || overHero
                     ? "text-white"
-                    : megaOpen
-                      ? "text-ink"
-                      : "text-turquoise",
+                    : "text-ink",
               )}
             >
               {/* Figma "menu-03": staggered lines that swap sides on hover, folding into an X that
                   draws in slightly on hover. */}
-              {/* Phones: the lines sit in a turquoise square, the same over a photo or the white
-                  bar. Desktop: the lines alone in the bar's accent colour. */}
-              <span className="grid size-10 place-items-center rounded-md bg-deep text-white lg:contents lg:text-inherit">
+              {/* The lines alone, in the bar's own colour (white over a photo or the dark bar, ink on
+                  the open menu). Phones keep a 40px square around them as the tap area, pulled left
+                  so the lines start on the gutter, in line with the tabs row below. */}
+              <span className="-ml-[0.5625rem] grid size-10 place-items-center lg:contents">
                 <svg
                   aria-hidden
                   viewBox="0 0 42 22"
@@ -341,10 +343,10 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
             }}
           >
             <Logo
-              tone={onDark ? "light" : "brand"}
+              tone={menuOpen ? "menu" : onDark ? "light" : "dark"}
               title="Somabay"
               className={cn(
-                "w-[6.25rem] transition-[width] duration-500 ease-in-out sm:w-28",
+                "w-[7.5rem] transition-[width] duration-500 ease-in-out",
                 compact ? "lg:w-28" : "lg:w-36",
               )}
             />
@@ -397,11 +399,15 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
                 </>
               ) : null}
               <LanguageMenu />
-              {divider}
+              {/* The open menu carries the hotline at its foot, so the header's steps aside. */}
+              {menuOpen ? null : divider}
             </span>
             <a
               href={siteConfig.contact.hotlineHref}
-              className="-mr-3 flex min-h-11 min-w-11 items-center justify-center gap-1.5 transition-opacity hover:opacity-70 md:mr-0 md:min-w-0 md:justify-start"
+              className={cn(
+                "-mr-3 flex min-h-11 min-w-11 items-center justify-center gap-1.5 transition-opacity hover:opacity-70 md:mr-0 md:min-w-0 md:justify-start",
+                menuOpen && "hidden",
+              )}
             >
               <Icon name="phone-solid" className="size-[0.9375rem] opacity-75" />
               <span className="sr-only md:not-sr-only">

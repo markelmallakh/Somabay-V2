@@ -120,7 +120,7 @@ export function PhotoCard({
         )}
       >
         {tag ? (
-          <span className="eyebrow rounded-md bg-black/30 px-1.5 py-1 text-[0.5625rem] leading-none font-medium tracking-[0.14em] backdrop-blur-lg sm:px-2 sm:text-[0.6875rem] sm:tracking-[0.16em]">
+          <span className="eyebrow rounded-md bg-black/30 px-1.5 py-1 text-[0.625rem] leading-none font-medium tracking-[0.14em] backdrop-blur-lg sm:px-2 sm:text-[0.6875rem] sm:tracking-[0.16em]">
             {tag}
           </span>
         ) : null}

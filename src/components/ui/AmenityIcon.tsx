@@ -247,6 +247,62 @@ const paths: Record<string, ReactNode> = {
   ),
 };
 
+/**
+ * The turquoise touch of each drawing in the two-tone look: one part of it filled in a soft
+ * turquoise, under its dark line.
+ */
+const accents: Partial<Record<keyof typeof paths, ReactNode>> = {
+  beach: <path d="M12 4a8 8 0 0 1 8 8h-8V4Z" />,
+  pool: <path d="M7 8.5h10V12H7Z" />,
+  spa: (
+    <path d="M12 18c-1.8-2-2.6-4.3-2.6-6.6C9.4 8.8 10.5 6 12 4c1.5 2 2.6 4.8 2.6 7.4 0 2.3-.8 4.6-2.6 6.6Z" />
+  ),
+  dining: <path d="M17 3.5c-2 0-3.5 2.2-3.5 6s1.5 5 3.5 5v-11Z" />,
+  bar: <path d="M7.8 7.5h8.4L12 12 7.8 7.5Z" />,
+  kids: <path d="M4.5 20v-5.5a3.5 3.5 0 0 1 7 0V20h-7Z" />,
+  fitness: <path d="M5 7.5h3v9H5ZM16 7.5h3v9h-3Z" />,
+  wifi: <path d="M6 13a8.5 8.5 0 0 1 12 0l-6 6.5L6 13Z" />,
+  parking: <path d="M10 7.5h3a2.75 2.75 0 0 1 0 5.5h-3V7.5Z" />,
+  golf: <path d="M8 3.5l9 3.5-9 3.5v-7Z" />,
+  diving: (
+    <path d="M3.5 8.5h17v3.5a3 3 0 0 1-3 3h-2.2a2 2 0 0 1-1.8-1.2l-.5-1a1 1 0 0 0-1.8 0l-.5 1a2 2 0 0 1-1.8 1.2H6.5a3 3 0 0 1-3-3V8.5Z" />
+  ),
+  kite: <path d="M4 10c3-5 13-5 16 0H4Z" />,
+  tennis: <ellipse cx="10" cy="9" rx="5.5" ry="6" transform="rotate(-35 10 9)" />,
+  shuttle: (
+    <path d="M10.5 13.5 4 11l1.5-1.5 6.5 1 3.5-3.5c1-1 2.5-1.5 3.5-.5s.5 2.5-.5 3.5L15 13.5l1 6.5L14.5 21.5 12 15l-2.5 2.5V20l-1.5 1-1-3-3-1 1-1.5h2.5L10.5 13.5Z" />
+  ),
+  roomService: <path d="M5.5 17.5a6.5 6.5 0 0 1 13 0h-13Z" />,
+  ac: <circle cx="12" cy="12" r="3.5" />,
+  tv: <rect x="3" y="5" width="18" height="12" rx="1.5" />,
+  minibar: <path d="M6 10h12v9.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5V10Z" />,
+  shower: <path d="M11 9.5h9l-1.5 10.5h-6L11 9.5Z" />,
+  housekeeping: <path d="M6 17.5a6 6 0 0 1 12 0H6Z" />,
+  bathtub: <path d="M3.5 12h17v2.5a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 14.5V12Z" />,
+  balcony: <path d="M5 4.5h14V11H5V4.5Z" />,
+  living: <path d="M6.5 14.5h11V11h-11v3.5Z" />,
+  coffee: <path d="M5 9.5h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-5Z" />,
+  safe: <circle cx="12" cy="11.5" r="3" />,
+  seaView: <circle cx="12" cy="9" r="3.5" />,
+  privatePool: <path d="M3.5 13h17v4a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4Z" />,
+  kitchen: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V9H4V5.5Z" />,
+  concierge: <path d="M5.5 17a6.5 6.5 0 0 1 13 0h-13Z" />,
+  garden: <path d="M12 13c0-4 2.5-7.5 7-8.5 0 4.5-3 8.5-7 8.5Z" />,
+  laundry: <path d="M7.5 13h9a4.5 4.5 0 0 1-9 0Z" />,
+  yoga: <circle cx="12" cy="5" r="1.8" />,
+  rooftop: <path d="M8.5 13h7l-3.5 4-3.5-4Z" />,
+  security: <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z" />,
+  meet: <circle cx="9" cy="7.5" r="3" />,
+  allInclusive: <circle cx="12" cy="12" r="8.5" />,
+  desk: <path d="M13 9.5h5.5V14H13V9.5Z" />,
+  waterSports: <path d="M12 3.5 6 15h6V3.5Z" />,
+  marina: <path d="M4 15.5h16l-2 3.5H6l-2-3.5Z" />,
+  lounge: <path d="M6 20v-6.5a6 6 0 0 1 12 0V20H6Z" />,
+  fallback: (
+    <path d="m12 3.8 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3.8Z" />
+  ),
+};
+
 /** Which drawing each amenity label uses, by the words it contains. */
 const rules: [RegExp, keyof typeof paths][] = [
   [/shuttle|airport|transfer/, "shuttle"],
@@ -301,25 +357,61 @@ const rules: [RegExp, keyof typeof paths][] = [
   [/lounge|club access/, "lounge"],
 ];
 
+/**
+ * Where an icon's turquoise touch sits against its line: nudged off register and slightly turned,
+ * by an amount picked from the drawing's name, so each icon differs (as if printed by hand) but
+ * always looks the same.
+ */
+function register(key: string) {
+  let hash = 0;
+  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  const pick = (shift: number, min: number, max: number) =>
+    min + (((hash >>> shift) & 0xff) / 0xff) * (max - min);
+  const dx = pick(0, -1.4, 1.8);
+  const dy = pick(8, -0.8, 1.8);
+  const turn = pick(16, -9, 9);
+  return `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${turn.toFixed(1)} 12 12)`;
+}
+
 export function amenityKey(label: string): keyof typeof paths {
   const text = label.toLowerCase();
   return rules.find(([pattern]) => pattern.test(text))?.[1] ?? "fallback";
 }
 
-export function AmenityIcon({ amenity, className }: { amenity: string; className?: string }) {
+export function AmenityIcon({
+  amenity,
+  tone = "line",
+  className,
+}: {
+  amenity: string;
+  /**
+   * `line`: one colour (the text colour). `duo`: a dark line drawing with one part filled in soft
+   * turquoise, for larger icons on amenity lists.
+   */
+  tone?: "line" | "duo";
+  className?: string;
+}) {
+  const key = amenityKey(amenity);
+  const duo = tone === "duo";
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.4}
+      strokeWidth={duo ? 1.5 : 1.4}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
       focusable="false"
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0", duo && "text-ink", className)}
     >
-      {paths[amenityKey(amenity)]}
+      {duo && accents[key] ? (
+        // Off register, a different way on each icon (see `register`).
+        <g stroke="none" className="fill-aqua/55" transform={register(key)}>
+          {accents[key]}
+        </g>
+      ) : null}
+      {paths[key]}
     </svg>
   );
 }

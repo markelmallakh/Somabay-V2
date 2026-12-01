@@ -27,7 +27,8 @@ type FeaturePanelProps = {
 /**
  * One calm panel (pale on white, or white on the pale grey-blue): a small turquoise label and a
  * large statement, then, under a hairline, the short brief with its call to action; the photo sits
- * beside it, with an optional figure badge. Used for Facilities & Services and Dining, mirrored so
+ * beside it, close to the panel's edge with matching (concentric) corners, with an optional figure
+ * badge. Used for Facilities & Services and Dining, mirrored so
  * the two read as a pair.
  */
 export function FeaturePanel({
@@ -50,14 +51,16 @@ export function FeaturePanel({
       <Container>
         <div
           className={cn(
-            "grid gap-8 rounded-md p-6 sm:p-8 lg:grid-cols-12 lg:gap-0 lg:p-10",
+            "grid gap-2 rounded-media p-2.5 sm:gap-3 sm:p-3 lg:grid-cols-12 lg:gap-0",
             tone === "white" ? "bg-white" : "bg-sand-100",
           )}
         >
           <Reveal
             className={cn(
-              "flex flex-col gap-10 lg:col-span-7 lg:justify-between",
-              left ? "lg:order-2 lg:pl-10" : "lg:pr-10",
+              // The copy keeps its own breathing room; the photo sits close to the panel's edge.
+              // Phones centre the copy with its button, like every other section.
+              "flex flex-col gap-6 p-4 max-sm:text-center sm:gap-10 sm:p-5 lg:col-span-7 lg:justify-between lg:p-7",
+              left ? "lg:order-2" : "",
             )}
           >
             <div className="flex flex-col gap-4 lg:gap-5">
@@ -68,15 +71,15 @@ export function FeaturePanel({
             </div>
 
             <div className="flex flex-col gap-5 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-              <p className="max-w-[22rem] text-body-sm text-slate">{description}</p>
+              <p className="max-w-[22rem] text-body-sm text-slate max-sm:mx-auto">{description}</p>
               <Button href={cta.href} variant="primary" icon="arrow-up-right" className="shrink-0">
                 {cta.label}
               </Button>
             </div>
           </Reveal>
 
-          <div className={cn("lg:col-span-5", left ? "lg:order-1 lg:pr-10" : "lg:pl-10")}>
-            <ImageReveal className="relative aspect-[4/5] overflow-hidden rounded-md sm:aspect-[4/3] lg:aspect-auto lg:h-[min(28rem,54svh)]">
+          <div className={cn("lg:col-span-5", left && "lg:order-1")}>
+            <ImageReveal className="relative aspect-[4/5] overflow-hidden rounded-[calc(var(--radius-media)-0.75rem)] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(30rem,58svh)]">
               <div className="absolute inset-0">
                 <ResponsiveImage
                   asset={image}

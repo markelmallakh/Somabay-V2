@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { filterChipClass } from "@/components/ui/filterChip";
 import { neighborhoodsIntro } from "@/content/home";
 import type { MapPlace, Neighborhood, NeighborhoodStatus } from "@/types/content";
 import { useGsap } from "@/hooks/useGsap";
@@ -15,7 +14,7 @@ import { PlacesMap } from "@/components/map/PlacesMap";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { PhotoCard } from "@/components/ui/PhotoCard";
+import { PhotoTile } from "@/components/directory/VenueTile";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { neighborhoodImage } from "./neighborhoodImage";
 import { PhoneSheet } from "./PhoneSheet";
@@ -45,10 +44,9 @@ const filters: { id: Filter; label: string }[] = [
 ];
 
 /**
- * "Explore the Neighborhoods": a centred heading that rises line by line, then status chips (All,
- * Living Now, Coming Next) and a Grid / Map switch. The grid shows large portrait cards in two
- * columns; on desktop the right column sits lower and drifts at its own pace while scrolling, and
- * each card unveils with a soft wipe. The map pins every neighborhood; a pin opens its preview.
+ * "Explore the Neighborhoods": the title on the left and its paragraph on the right, then the status
+ * as a segmented control with counts (All, Living Now, Coming Next) and a Grid / Map switch. The
+ * grid shows portrait photo cards in three columns on desktop; each card unveils with a soft wipe. The map pins every neighborhood; a pin opens its preview.
  * Once the controls under the heading scroll away, a floating copy holds the bottom centre of the
  * screen until the cards end.
  */
@@ -70,14 +68,13 @@ export function NeighborhoodGrid({
   const inline = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
-  const grid = useGsap<HTMLDivElement>(
+  const grid = useGsap<HTMLUListElement>(
     ({ scope, reducedMotion }) => {
       if (reducedMotion) return;
       const cards = gsap.utils.toArray<HTMLElement>("[data-card]", scope);
 
-      // Each card unveils from a slightly inset frame as it scrolls in; its copy follows.
+      // Each card unveils from a slightly inset frame as it scrolls in.
       cards.forEach((card) => {
-        const copy = card.querySelectorAll("[data-card-copy] > *");
         gsap
           .timeline({
             scrollTrigger: {
@@ -88,43 +85,20 @@ export function NeighborhoodGrid({
           })
           .fromTo(
             card,
-            { clipPath: "inset(10% 6% 0% 6% round 4px)", autoAlpha: 0 },
+            { clipPath: "inset(10% 6% 0% 6% round 16px)", autoAlpha: 0 },
             {
-              clipPath: "inset(0% 0% 0% 0% round 4px)",
+              clipPath: "inset(0% 0% 0% 0% round 16px)",
               autoAlpha: 1,
               duration: 1.4,
               ease: "expo.out",
             },
-          )
-          .from(
-            copy,
-            { y: 24, autoAlpha: 0, duration: 1, stagger: 0.08, ease: "power3.out" },
-            0.35,
           );
-      });
-
-      // Desktop: the two columns move at different speeds, the right one starting lower.
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-column]", scope).forEach((wrap) => {
-          const right = wrap.dataset.column === "right";
-          gsap.fromTo(
-            wrap,
-            { y: right ? 220 : 40 },
-            {
-              y: -40,
-              ease: "none",
-              scrollTrigger: { trigger: wrap, start: "top bottom", end: "bottom top", scrub: 0.6 },
-            },
-          );
-        });
       });
 
       // The list changed height: let every trigger below it re-measure.
       const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
       return () => {
         cancelAnimationFrame(frame);
-        mm.revert();
       };
     },
     [filter, view],
@@ -194,10 +168,16 @@ export function NeighborhoodGrid({
         spread ? "justify-center sm:justify-between" : "justify-center",
       )}
     >
+      {/* The status as one segmented control, as on the homepage: the chosen option a white pill
+          on the pale track; floating over the photos it keeps that look and gains a soft shadow. */}
       <div
         role="radiogroup"
         aria-label="Neighborhood status"
-        className={cn("flex flex-wrap justify-center", spread ? "gap-2" : "gap-1")}
+        className={cn(
+          "flex w-fit gap-1 rounded-full p-1",
+          "bg-sand-100",
+          !spread && "shadow-[0_12px_32px_-14px_rgb(8_46_48/0.4)]",
+        )}
       >
         {filters.map((option) => {
           const checked = option.id === filter;
@@ -208,8 +188,12 @@ export function NeighborhoodGrid({
               role="radio"
               aria-checked={checked}
               onClick={() => chooseFilter(option.id)}
-              // Floating over the photos, each chip carries its own soft shadow.
-              className={filterChipClass(checked, !spread ? "shadow-float" : undefined)}
+              className={cn(
+                "inline-flex min-h-9 items-center rounded-full px-4 text-body-xs font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,color,box-shadow] duration-500",
+                checked
+                  ? "bg-white text-ink shadow-[0_2px_8px_-2px_rgb(29_31_34/0.15)]"
+                  : "text-slate hover:text-ink",
+              )}
             >
               {option.label}
             </button>
@@ -233,15 +217,21 @@ export function NeighborhoodGrid({
 
   return (
     <>
-      <div ref={top} className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <SplitHeading id={titleId} className="text-heading-2 text-balance">
+      {/* The title on the left, its paragraph on the right (phones: centred, one under the other). */}
+      <div
+        ref={top}
+        className="flex flex-col items-center gap-4 text-center sm:items-start sm:text-left lg:flex-row lg:items-end lg:justify-between lg:gap-12"
+      >
+        <SplitHeading
+          id={titleId}
+          // A step under the usual section title, as on the stays list (SectionHeading "h2-sm").
+          className="max-w-3xl text-[clamp(1.75rem,1.3rem+2vw,3.125rem)] leading-[0.95] text-balance"
+        >
           {title}
         </SplitHeading>
         {description ? (
           <Reveal delay={0.25}>
-            <p className="mx-auto mt-3 max-w-xl text-body-md text-slate sm:mt-6 sm:text-body-lg">
-              {description}
-            </p>
+            <p className="max-w-md text-body-md text-slate lg:pb-1.5">{description}</p>
           </Reveal>
         ) : null}
       </div>
@@ -253,42 +243,28 @@ export function NeighborhoodGrid({
 
       <div ref={list}>
         {view === "grid" ? (
-          <div
+          <ul
             key={filter}
             ref={grid}
-            className="mt-6 grid gap-3 sm:gap-5 lg:grid-cols-2 lg:gap-x-6 lg:pb-8"
+            // Three columns on desktop, two on tablets, one on phones: every neighborhood in a few
+            // screens, whatever the number.
+            className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5"
           >
-            {(["left", "right"] as const).map((side) => (
-              <div key={side} data-column={side} className="contents lg:block">
-                <ul className="contents lg:flex lg:flex-col lg:gap-6">
-                  {items
-                    .filter((_, index) => index % 2 === (side === "left" ? 0 : 1))
-                    .map((item) => (
-                      <li
-                        key={item.slug}
-                        data-card
-                        // Mobile keeps the original order inside one column.
-                        style={{ order: items.indexOf(item) }}
-                      >
-                        <PhotoCard
-                          href={hrefs[item.slug]}
-                          image={neighborhoodImage(item)}
-                          sizes="(min-width: 1024px) 46vw, 100vw"
-                          tag={statusLabel[item.status]}
-                          kicker={item.tagline}
-                          title={item.name}
-                          summary={item.summary}
-                          action={neighborhoodsIntro.cardCta}
-                          size="lg"
-                          // Desktop: a whole card fits on screen under the header, never taller than 42rem.
-                          className="aspect-[4/5] w-full lg:aspect-auto lg:h-[min(calc(100svh-var(--header-bar)-8rem),42rem)]"
-                        />
-                      </li>
-                    ))}
-                </ul>
-              </div>
+            {items.map((item) => (
+              <li key={item.slug} data-card>
+                {/* The site's photo tile, as on the Marina and Dining. */}
+                <PhotoTile
+                  href={hrefs[item.slug]}
+                  image={neighborhoodImage(item)}
+                  sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
+                  badge={statusLabel[item.status]}
+                  kicker={item.tagline}
+                  title={item.name}
+                  label={`${item.name}: ${neighborhoodsIntro.cardCta}`}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <div className="relative mt-6">
             <PlacesMap
@@ -297,11 +273,11 @@ export function NeighborhoodGrid({
               selectedId={selected}
               onSelect={(id) => setSelected((current) => (current === id ? null : id))}
               label="Map of Somabay neighborhoods"
-              className="aspect-[4/5] rounded-md sm:aspect-[21/9]"
+              className="aspect-[4/5] rounded-media sm:aspect-[21/9]"
             />
             {/* The chosen neighborhood's preview, pinned to the map's corner. */}
             {preview ? (
-              <div className="relative z-[500] mx-8 -mt-16 hidden overflow-hidden rounded-md bg-white shadow-card md:block lg:absolute lg:top-6 lg:right-6 lg:mx-0 lg:mt-0 lg:w-80">
+              <div className="relative z-[500] mx-8 -mt-16 hidden overflow-hidden rounded-card bg-white shadow-card md:block lg:absolute lg:top-6 lg:right-6 lg:mx-0 lg:mt-0 lg:w-80">
                 <div className="relative aspect-[16/10]">
                   <ResponsiveImage asset={neighborhoodImage(preview)} sizes="20rem" fill />
                   <button

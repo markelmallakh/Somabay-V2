@@ -58,7 +58,8 @@ export function MarinaPanel({
     const setTop = gsap.quickSetter(lineTop, "y", "px");
     const setBottom = gsap.quickSetter(lineBottom, "y", "px");
     const setFade = gsap.quickSetter([lineTop, lineBottom], "opacity");
-    const radius = 4;
+    // The site's large photo corner (28px), easing square over the last stretch of the opening.
+    const radius = 28;
 
     // 1. Entrance: as the section arrives, the two lines rise into place, one after the other.
     gsap.from(q("[data-rise]"), {
@@ -77,7 +78,8 @@ export function MarinaPanel({
       const vh = frame.offsetHeight;
       const k = open.k;
       const inset = 50 * (1 - k);
-      const r = radius * Math.min(1, (1 - k) / 0.25);
+      const settle = Math.min(1, (1 - k) / 0.35);
+      const r = radius * settle * settle * (3 - 2 * settle);
       frame.style.clipPath = `inset(${inset}% ${inset}% ${inset}% ${inset}% round ${r}px)`;
       const half = ((50 - inset) / 100) * vh;
       const g = gap();
@@ -192,7 +194,7 @@ export function MarinaPanel({
                 {description}
               </p>
               <div data-copy className="opacity-0 motion-reduce:opacity-100">
-                <Button href={cta.href} variant="primary" icon="arrow-up-right">
+                <Button href={cta.href} variant="turquoise" icon="arrow-up-right">
                   {cta.label}
                 </Button>
               </div>
@@ -214,7 +216,7 @@ export function MarinaPanel({
                     data-chip
                     className="flex shrink-0 items-center gap-1.5 text-white/80 opacity-0 transition-colors duration-500 hover:text-white motion-reduce:opacity-100 sm:gap-2"
                   >
-                    <KitIcon name={category.icon} className="size-3.5 sm:size-4" />
+                    <KitIcon name={category.icon} className="size-4 sm:size-[1.125rem]" />
                     <span className="text-label font-medium tracking-label uppercase sm:text-body-xs">
                       {category.label}
                     </span>

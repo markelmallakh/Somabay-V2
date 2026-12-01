@@ -88,15 +88,15 @@ export function DevelopmentSlider({
             height: box.height,
           };
         };
-        const framed = () => {
-          const side = Math.max(24, (window.innerWidth - 1512) / 2 + 60);
-          return {
-            left: side,
-            top: 96,
-            width: window.innerWidth - side * 2,
-            height: window.innerHeight - 96 - 32,
-          };
-        };
+        // Fully grown, the photo fills the pinned section edge to edge: the whole screen.
+        const framed = () => ({
+          left: 0,
+          top: 0,
+          width: scope.offsetWidth,
+          height: scope.offsetHeight,
+        });
+        // The panel's corner radius, squared off as the photo reaches the screen's edges.
+        const radius = parseFloat(getComputedStyle(last).borderTopLeftRadius) || 0;
         const clamp = gsap.utils.clamp(0, 1);
         const easeGrow = gsap.parseEase("power3.inOut");
         const easeSoft = gsap.parseEase("power2.out");
@@ -119,7 +119,7 @@ export function DevelopmentSlider({
           }
           if (!finale || !media || !shade || !words) return;
 
-          // 2. The last panel grows into a large frame, its words growing with it.
+          // 2. The last panel grows until it fills the screen, its words growing with it.
           const growing = clamp((scrolled - slide) / Math.max(1, grow));
           const g = easeGrow(growing);
           const to = framed();
@@ -129,7 +129,11 @@ export function DevelopmentSlider({
             width: resting.width + (to.width - resting.width) * g,
             height: resting.height + (to.height - resting.height) * g,
           };
-          gsap.set(finale, { ...box, autoAlpha: scrolled > slide ? 1 : 0 });
+          gsap.set(finale, {
+            ...box,
+            borderRadius: radius * (1 - g),
+            autoAlpha: scrolled > slide ? 1 : 0,
+          });
           gsap.set(media, { scale: 1.12 - 0.12 * g });
           gsap.set(track, { autoAlpha: 1 - clamp((growing - 0.15) / 0.4) });
 
@@ -260,8 +264,8 @@ export function DevelopmentSlider({
       </div>
 
       {/* Finale (large screens): once the row has slid home, the last panel (photo and words)
-          grows from where it rests into a large frame; when it stops, its words fade and a quote
-          rises in their place. */}
+          grows from where it rests until it fills the whole screen; when it stops, its words fade
+          and a quote rises in their place. */}
       {quote ? (
         <div
           data-finale

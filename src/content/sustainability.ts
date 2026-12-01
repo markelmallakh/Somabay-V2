@@ -34,6 +34,12 @@ export const approach = {
         "/images/library/beaches/the-breakers-jetty-01.webp",
         "Two people walking the jetty over the turquoise bay",
       ),
+      // The smaller square photo in the opposite column (desktop).
+      secondImage: image(
+        "/images/library/beaches/somabay-may324.webp",
+        "A family building a sandcastle on the beach",
+        { position: "42% 50%" },
+      ),
     },
     {
       title: "Responsible Development",
@@ -43,17 +49,31 @@ export const approach = {
         "/images/library/beaches/december-back.webp",
         "Aerial view of the peninsula and its marina",
       ),
+      secondImage: image(
+        "/images/library/golf/hiden-cove-5.webp",
+        "Fairways set back from the rocky coast, the mountains behind",
+      ),
     },
     {
       title: "Natural Environment",
       description:
         "Protecting the coastline, desert landscapes, marine habitats, and biodiversity that define Somabay.",
       image: image("/images/library/diving/0c5a8241-1.webp", "Reef fish along a coral wall"),
+      secondImage: image(
+        "/images/library/beaches/the-jetty-1.webp",
+        "The jetty crossing the reef, seen from above",
+        { position: "50% 28%" },
+      ),
     },
     {
       title: "Resource Responsibility",
       description: "Using water, energy, and other resources thoughtfully across the destination.",
       image: image("/images/library/beaches/img-1663.webp", "The sun rising over the Red Sea"),
+      secondImage: image(
+        "/images/library/golf/hc-course1.webp",
+        "Green fairways and palms set in the desert",
+        { position: "70% 50%" },
+      ),
     },
     {
       title: "Community & People",
@@ -62,6 +82,10 @@ export const approach = {
       image: image(
         "/images/library/lifestyle/067a2648.webp",
         "Friends sharing lunch on a sunlit terrace",
+      ),
+      secondImage: image(
+        "/images/library/beaches/dsc-0648.webp",
+        "Friends jumping on the beach at sunset",
       ),
     },
   ],

@@ -199,7 +199,7 @@ export function ResaleSection() {
         <div
           data-veil
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.55),rgb(0_0_0/0.15)_55%,transparent),linear-gradient(to_top,rgb(0_0_0/0.45),transparent_50%)] max-md:!visible max-md:!opacity-100 md:opacity-0"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.55),rgb(0_0_0/0.15)_55%,transparent),linear-gradient(to_top,rgb(0_0_0/0.45),transparent_50%)] max-md:!visible max-md:!opacity-100 max-sm:bg-[linear-gradient(to_top,rgb(0_0_0/0.72),rgb(0_0_0/0.3)_50%,transparent_80%)] md:opacity-0"
         />
       </div>
 
@@ -208,8 +208,9 @@ export function ResaleSection() {
         className="absolute inset-x-0 bottom-0 pb-[clamp(2.5rem,6vh,4rem)] text-white max-md:!visible max-md:!transform-none max-md:!opacity-100 md:opacity-0"
       >
         <Container className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-[30rem] flex-col gap-6">
-            <div className="flex flex-col gap-2">
+          {/* Phones centre the copy with its button, like every other section. */}
+          <div className="flex max-w-[30rem] flex-col gap-6 max-sm:items-center max-sm:text-center">
+            <div className="flex flex-col gap-2 max-sm:items-center">
               <Eyebrow tone="dark">{resale.eyebrow}</Eyebrow>
               <h2 id="resale-title" className="text-heading-1">
                 {resale.title}

@@ -227,7 +227,7 @@ export function GolfTeaser() {
             </ul>
 
             <div data-golf-cta className="max-sm:text-center">
-              <Button href={golfTeaser.cta.href} variant="primary" icon="arrow-up-right">
+              <Button href={golfTeaser.cta.href} variant="turquoise" icon="arrow-up-right">
                 {golfTeaser.cta.label}
               </Button>
             </div>

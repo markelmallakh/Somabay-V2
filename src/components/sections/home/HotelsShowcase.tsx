@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { amenityIcon } from "@/lib/amenity-icons";
 import { cn } from "@/lib/utils";
 import type { Cta } from "@/types/content";
@@ -50,14 +50,24 @@ export function HotelsShowcase({
 }: HotelsShowcaseProps) {
   const count = hotels.length;
   const [active, setActive] = useState(0);
-  // The photo underneath while the new one fades in over it.
-  const [previous, setPrevious] = useState<number | null>(null);
+  // The photos on show, oldest first: the newest fades in on top while every one under it stays
+  // fully visible, so a quick run of switches never lets the dark ground show through. Once the
+  // newest has fully faded in, the stack collapses to it.
+  const [stack, setStack] = useState<number[]>([0]);
+  // Shortly after load every stay's photos load in the background, so a switch never fades in
+  // a photo that has not arrived yet (the old one used to show through, then the new one popped).
+  const [warm, setWarm] = useState(false);
   const hotel = hotels[active];
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWarm(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const choose = (index: number) => {
     const next = (index + count) % count;
     if (next === active) return;
-    setPrevious(active);
+    setStack((current) => [...current.filter((item) => item !== next), next]);
     setActive(next);
   };
 
@@ -69,20 +79,48 @@ export function HotelsShowcase({
       data-theme-surface="dark"
       className="relative isolate flex min-h-[50rem] flex-col overflow-hidden bg-deep text-white lg:h-[max(46rem,min(100svh,58rem))] lg:min-h-0"
     >
-      {/* Background: the chosen stay's photo, full width, cross-fading over the last one with a
-          slow ease-in-out. */}
+      {/* Background: every stay's photo stays layered in place (all loaded shortly after the
+          page opens); the chosen one fades in over the last with a slow ease-in-out, the rest
+          wait unseen. Nothing is re-mounted on a switch, so there is no flash or delay. */}
       <div aria-hidden className="absolute inset-0 -z-20">
-        {previous !== null ? (
-          <div key={hotels[previous].slug} className="absolute inset-0">
-            <ResponsiveImage asset={hotels[previous].image} sizes="100vw" fill />
+        {hotels.map((item, index) => {
+          const depth = stack.indexOf(index);
+          const on = index === active;
+          if (!warm && depth === -1) return null;
+          return (
+            <div
+              key={item.slug}
+              style={{ zIndex: depth + 1 }}
+              onTransitionEnd={
+                on ? (event) => event.propertyName === "opacity" && setStack([index]) : undefined
+              }
+              className={cn(
+                "absolute inset-0",
+                depth === -1
+                  ? "opacity-0"
+                  : on
+                    ? "opacity-100 transition-opacity duration-[1400ms] ease-(--ease-in-out-quart) motion-reduce:transition-none"
+                    : "opacity-100",
+              )}
+            >
+              <ResponsiveImage asset={item.image} sizes="100vw" fill />
+            </div>
+          );
+        })}
+        {/* The other stays' card photos, loaded unseen too. */}
+        {warm ? (
+          <div className="absolute size-px overflow-hidden opacity-0">
+            {hotels.map((item) => (
+              <div key={item.slug} className="relative size-px">
+                <ResponsiveImage
+                  asset={item.gallery[1] ?? item.image}
+                  sizes="(min-width: 768px) 304px, 100vw"
+                  fill
+                />
+              </div>
+            ))}
           </div>
         ) : null}
-        <div
-          key={hotel.slug}
-          className="absolute inset-0 animate-[photo-fade_1.4s_var(--ease-in-out-quart)_both] motion-reduce:animate-none"
-        >
-          <ResponsiveImage asset={hotel.image} sizes="100vw" fill />
-        </div>
       </div>
       {/* A black veil over the whole photo keeps the text and the glass card high in contrast. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
@@ -93,15 +131,16 @@ export function HotelsShowcase({
       />
 
       <Container className="flex flex-1 flex-col justify-between gap-8 pt-[calc(var(--header-bar)+2rem)] pb-6 lg:pt-[calc(var(--header-bar)+2.5rem)]">
-        {/* Top row: the title on the left; the paragraph and the section CTA on the right. */}
-        <div className="flex flex-col items-start gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <div className="flex flex-col items-start gap-3 sm:gap-4">
+        {/* Top row: the title on the left; the paragraph and the section CTA on the right.
+            Phones centre it all, like every other section heading. */}
+        <div className="flex flex-col items-center gap-5 text-center sm:items-start sm:text-left lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <div className="flex flex-col items-center gap-3 sm:items-start sm:gap-4">
             {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
             <h2 id={titleId} className="text-heading-1">
               {title}
             </h2>
           </div>
-          <div className="flex max-w-sm flex-col items-start gap-4 sm:gap-5 lg:pb-1">
+          <div className="flex max-w-sm flex-col items-center gap-4 sm:items-start sm:gap-5 lg:pb-1">
             {description ? <p className="text-body-md text-white/80">{description}</p> : null}
             <Button href={cta.href} variant="light" icon="arrow-up-right">
               {cta.label}

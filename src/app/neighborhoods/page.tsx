@@ -21,13 +21,13 @@ export default function NeighborhoodsPage() {
     <>
       <PageHero
         variant="centered"
-        height="screen"
+        height="half"
         eyebrow={neighborhoodsHero.eyebrow}
         title={neighborhoodsHero.title}
         media={neighborhoodsHero.image}
       />
 
-      <section aria-labelledby="explore-title" className="bg-sand-100 py-section text-ink">
+      <section aria-labelledby="explore-title" className="bg-white py-section text-ink">
         <Container>
           <NeighborhoodGrid
             places={neighborhoodPlaces}
@@ -42,7 +42,8 @@ export default function NeighborhoodsPage() {
         </Container>
       </section>
 
-      <ContactCta />
+      {/* On white, running on from the white neighborhoods grid. */}
+      <ContactCta ground="white" />
     </>
   );
 }

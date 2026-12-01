@@ -59,11 +59,13 @@ export function BookingBar({ targetId, name, stars, badges, price, href }: Booki
           className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-gutter py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(15_30_53/0.1)] lg:hidden"
         >
           {/* Name, stars and badges on the left; the price on one line over Book now on the
-              right, so the bar stays slim. */}
+              right, so the bar stays slim. Phones: the full name on up to two lines, no badges. */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex min-w-0 items-center gap-2">
-                <p className="truncate font-serif text-body-md leading-tight">{name}</p>
+                <p className="font-serif text-[0.9375rem] leading-[1.1] max-sm:line-clamp-2 sm:truncate sm:text-body-md sm:leading-tight">
+                  {name}
+                </p>
                 {stars ? (
                   <StarChip
                     count={stars}
@@ -72,10 +74,10 @@ export function BookingBar({ targetId, name, stars, badges, price, href }: Booki
                 ) : null}
               </div>
               {badges.length ? (
-                <ul className="flex min-w-0 gap-1 overflow-hidden">
+                <ul className="hidden min-w-0 gap-1 overflow-hidden sm:flex">
                   {badges.slice(0, 2).map((badge) => (
                     <li key={badge}>
-                      <Chip className="px-1.5 py-0.5 text-[0.5625rem]">{badge}</Chip>
+                      <Chip className="px-1.5 py-0.5 text-[0.625rem]">{badge}</Chip>
                     </li>
                   ))}
                 </ul>

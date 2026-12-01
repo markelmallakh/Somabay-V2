@@ -215,7 +215,7 @@ export function NeighborhoodsCarousel({
           <button
             type="button"
             onClick={() => step(-1)}
-            className="grid size-12 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white"
+            className="grid size-12 place-items-center rounded-md border border-ink/15 text-ink transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white"
           >
             <span className="sr-only">Previous neighborhoods</span>
             <Icon name="arrow-right" className="size-5 rotate-180" />
@@ -223,7 +223,7 @@ export function NeighborhoodsCarousel({
           <button
             type="button"
             onClick={() => step(1)}
-            className="grid size-12 place-items-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:border-aqua hover:bg-aqua hover:text-white"
+            className="grid size-12 place-items-center rounded-md border border-ink/15 text-ink transition-colors duration-500 hover:border-navy hover:bg-navy hover:text-white"
           >
             <span className="sr-only">Next neighborhoods</span>
             <Icon name="arrow-right" className="size-5" />

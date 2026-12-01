@@ -2,7 +2,6 @@ import { venuePlaces } from "@/content/places";
 import { travelLabel } from "@/lib/geo";
 import type { MapPlace } from "@/types/content";
 import { Container } from "@/components/layout/Container";
-import { Reveal } from "@/components/animations/Reveal";
 import { HeadingRow } from "@/components/sections/live/HeadingRow";
 import { LocationExplorer } from "@/components/sections/live/LocationExplorer";
 
@@ -29,9 +28,10 @@ export function HotelLocation({ slug, name, lat, lng }: HotelLocationProps) {
     <section aria-labelledby="location-title" className="bg-white py-section text-ink">
       <Container>
         <HeadingRow id="location-title" title="Location" />
-        <Reveal className="mt-6 sm:mt-10 lg:mt-12">
+        {/* The map and its list card bring their own entrance. */}
+        <div className="mt-6 sm:mt-10 lg:mt-12">
           <LocationExplorer origin={origin} destinations={destinations} />
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

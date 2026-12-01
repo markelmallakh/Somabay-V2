@@ -19,21 +19,45 @@ const kempinskiFacilities: DirectoryItem[] = [
     title: "Beach-Front",
     description:
       "Step straight from the hotel onto soft sand and clear Red Sea water. The beach is made for slow mornings, sunset swims, and long, easy days by the sea, with shade and loungers always close at hand.",
-    images: [image("/images/library/beaches/mg-8909.webp", "The beach in front of the hotel")],
+    images: [
+      image("/images/library/beaches/mg-8909.webp", "The beach in front of the hotel"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-beach-sunset.webp",
+        "The hotel beach at sunset",
+      ),
+      image("/images/library/beaches/mg-8327.webp", "The Somabay swing in the sea at sunset"),
+    ],
   },
   {
     id: "five-pools",
     title: "Five Pools",
     description:
       "Five pools set across the grounds, each with its own mood, from lively family afternoons to quiet corners for a peaceful swim. Wherever you are in the hotel, a refreshing dip is never far away.",
-    images: [image("/images/library/kaktus/soma-21.webp", "A resort pool")],
+    images: [
+      image("/images/library/kaktus/soma-21.webp", "A resort pool"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-pool-landscape.webp",
+        "Pools and palms running down to the beach",
+      ),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-lazy-river.webp",
+        "The lazy river among bougainvillea",
+      ),
+    ],
   },
   {
     id: "jacuzzi",
     title: "Jacuzzi",
     description:
       "Warm, bubbling water to ease tired muscles after a day of sun, sport, or exploring. A calm place to unwind, alone or together, as the day slows down.",
-    images: [image("/images/library/kaktus/soma-23.webp", "Sun loungers at the edge of a pool")],
+    images: [
+      image("/images/library/kaktus/soma-23.webp", "Sun loungers at the edge of a pool"),
+      image("/images/library/kaktus/soma-19.webp", "Loungers under a parasol by the water"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-resort-dusk.webp",
+        "The resort's pools lit at dusk",
+      ),
+    ],
   },
   {
     id: "two-floor-spa",
@@ -43,6 +67,10 @@ const kempinskiFacilities: DirectoryItem[] = [
     images: [
       image("/images/things-to-do/spa.webp", "The thalasso pool beneath Moorish arches"),
       image("/images/library/kaktus/muo-1605.webp", "A quiet relaxation lounge"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-spa-treatment-room.webp",
+        "A spa treatment room",
+      ),
     ],
   },
   {
@@ -50,35 +78,59 @@ const kempinskiFacilities: DirectoryItem[] = [
     title: "Three Bars",
     description:
       "Three bars, each with its own atmosphere, for a fresh juice by the pool, a sundowner over the sea, or a relaxed drink after dinner.",
-    images: [image("/images/library/lifestyle/067a2745.webp", "A guest at the hotel bar")],
+    images: [
+      image("/images/library/lifestyle/067a2745.webp", "A guest at the hotel bar"),
+      image("/images/library/lifestyle/067a2757.webp", "Golden-hour drinks at the bar"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-resort-dusk.webp",
+        "The resort at dusk",
+      ),
+    ],
   },
   {
     id: "four-restaurants",
     title: "Four Restaurants",
     description:
       "Four restaurants bring together Egyptian, Mediterranean, and international flavours, from relaxed beachside lunches to memorable dinners under the stars.",
-    images: [image("/images/library/beaches/dsc03390.webp", "A dinner table set by the sea")],
+    images: [
+      image("/images/library/beaches/dsc03390.webp", "A dinner table set by the sea"),
+      image(
+        "/images/hotels/kempinski-hotel-somabay/gallery/gallery-terrace-dining.webp",
+        "Dinner on a terrace",
+      ),
+    ],
   },
   {
     id: "golf-access",
     title: "Golf Course Access",
     description:
       "Enjoy easy access to Somabay’s championship golf, with fairways that run alongside the Red Sea. A round here pairs a real challenge with some of the most beautiful views on the coast.",
-    images: [image("/images/library/golf/hidden-cove-12th.webp", "A seaside golf hole at sunset")],
+    images: [
+      image("/images/library/golf/hidden-cove-12th.webp", "A seaside golf hole at sunset"),
+      image("/images/library/golf/hidden-cove-14th.webp", "A green beside the sea"),
+      image("/images/library/golf/hc-course1.webp", "Fairways running to the Red Sea"),
+    ],
   },
   {
     id: "gym",
     title: "Gym",
     description:
       "A bright, fully equipped fitness space for keeping up your routine on holiday, with cardio and strength equipment for an energising start to the day or a workout before sunset.",
-    images: [image("/images/library/sports/sportsss-15.webp", "A fitness studio")],
+    images: [
+      image("/images/library/sports/sportsss-15.webp", "A fitness studio"),
+      image("/images/library/sports/sportsss-14.webp", "Cardio and strength equipment by the pool"),
+    ],
   },
   {
     id: "medical-center",
     title: "Medical Center",
     description:
       "On-site medical care for peace of mind throughout your stay, with professional support close at hand whenever you or your family need it.",
-    images: [image("/images/library/kaktus/soma-15.webp", "A calm, bright interior")],
+    images: [
+      image("/images/library/kaktus/soma-15.webp", "A calm, bright interior"),
+      image("/images/hotels/kempinski-hotel-somabay/gallery/gallery-lobby.webp", "The hotel lobby"),
+      image("/images/library/kaktus/soma-17.webp", "A quiet seating corner"),
+    ],
   },
 ];
 

@@ -189,7 +189,7 @@ export function GuestReviews({ reviews }: { reviews: HotelReview[] }) {
                 )}
               >
                 <span className="flex items-center gap-1.5 self-end text-body-xs font-semibold tabular-nums">
-                  <Icon name="star" className="size-3.5 text-deep-orange" />
+                  <Icon name="star" className="size-3.5 text-star" />
                   {review.rating}/5
                   <span className="sr-only"> stars</span>
                 </span>

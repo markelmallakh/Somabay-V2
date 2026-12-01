@@ -115,7 +115,7 @@ export async function SiteFooter() {
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 lg:justify-start">
               <a
                 href={siteConfig.contact.hotlineHref}
-                className="inline-flex items-center gap-2 font-serif text-heading-4 transition-colors duration-500 hover:text-aqua"
+                className="inline-flex items-center gap-2 font-serif text-[clamp(1.375rem,1.1rem+1vw,2rem)] leading-none transition-colors duration-500 hover:text-aqua"
               >
                 <Icon name="phone-solid" className="size-5 text-aqua" />
                 {siteConfig.contact.hotline}
@@ -123,7 +123,7 @@ export async function SiteFooter() {
               {/* The email matches the hotline: the same large bold face, with its own icon. */}
               <a
                 href={`mailto:${siteConfig.contact.email}`}
-                className="inline-flex items-center gap-2 font-serif text-heading-4 transition-colors duration-500 hover:text-aqua"
+                className="inline-flex items-center gap-2 font-serif text-[clamp(1.375rem,1.1rem+1vw,2rem)] leading-none transition-colors duration-500 hover:text-aqua"
               >
                 <Icon name="mail-solid" className="size-5 text-aqua" />
                 {siteConfig.contact.email}
@@ -193,43 +193,28 @@ export async function SiteFooter() {
               ))}
             </nav>
 
-            {/* Contact card: socials and the app. */}
+            {/* Contact card: the app, then the socials under a hairline. */}
             <div className="flex flex-col items-center gap-6 rounded-card bg-sand-100 p-6 sm:items-start">
-              <div className="flex flex-col items-center gap-4 sm:items-start">
-                <h2 className={columnTitle}>Follow the bay</h2>
-                <ul className="-ml-2.5 flex gap-1" aria-label="Somabay on social media">
-                  {siteConfig.social.map((item) => (
-                    <li key={item.href}>
-                      <SmartLink
-                        href={item.href}
-                        className="grid size-11 place-items-center text-ink transition-colors duration-500 hover:text-turquoise"
-                        aria-label={item.label}
-                      >
-                        <Icon name={item.icon} className="size-6" />
-                      </SmartLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
               {/* Phones and tablets: one button that opens the right store for the device. */}
               <AppDownloadButton className="w-fit lg:hidden" />
 
-              {/* Desktop: scan the QR code or use a store badge. */}
-              <div className="hidden w-full items-center gap-4 border-t border-ink/10 pt-6 lg:flex">
-                {/* The QR code only helps on a computer: phones get the store buttons alone. */}
-                <Image
-                  src="/images/footer/app-qr.png"
-                  alt="QR code to download the Somabay app"
-                  width={144}
-                  height={145}
-                  // Multiply: the white in the image drops out, leaving only the code on the card.
-                  className="size-22 shrink-0 mix-blend-multiply"
-                />
-                <div className="flex flex-1 flex-col gap-2.5">
-                  <p className="text-body-xs font-semibold">Get the Somabay app</p>
+              {/* Desktop: the title, then the QR code with the two stores beside it. */}
+              <div className="hidden w-full flex-col gap-4 lg:flex">
+                <p className="font-serif text-heading-6 leading-[0.95] uppercase">
+                  Get the Somabay app
+                </p>
+                <div className="flex items-center gap-5">
+                  {/* The QR code only helps on a computer: phones get the store buttons alone. */}
+                  <Image
+                    src="/images/footer/app-qr.png"
+                    alt="QR code to download the Somabay app"
+                    width={144}
+                    height={145}
+                    // Multiply: the white in the image drops out, leaving only the code on the card.
+                    className="size-[5.5rem] shrink-0 mix-blend-multiply"
+                  />
                   {/* The two stores, one under the other. */}
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-4">
                     <StoreBadge
                       href={siteConfig.apps.ios}
                       icon="apple"
@@ -244,6 +229,23 @@ export async function SiteFooter() {
                     />
                   </div>
                 </div>
+              </div>
+
+              <div className="flex w-full flex-col items-center gap-1.5 border-t border-ink/10 pt-6 sm:items-start">
+                <h2 className={columnTitle}>Follow the bay</h2>
+                <ul className="-ml-2.5 flex gap-1" aria-label="Somabay on social media">
+                  {siteConfig.social.map((item) => (
+                    <li key={item.href}>
+                      <SmartLink
+                        href={item.href}
+                        className="grid size-11 place-items-center text-ink transition-colors duration-500 hover:text-turquoise"
+                        aria-label={item.label}
+                      >
+                        <Icon name={item.icon} className="size-7" />
+                      </SmartLink>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>

@@ -27,12 +27,12 @@ export function StorySection() {
               <RevealItem
                 as="li"
                 key={stat.value}
-                className="flex items-center justify-between gap-6 py-4 sm:flex-col sm:items-start sm:justify-start sm:gap-3 sm:py-0"
+                className="flex items-center justify-between gap-6 py-4 sm:flex-col sm:items-center sm:justify-start sm:gap-3 sm:py-0 sm:text-center"
               >
                 <p className="font-serif text-heading-3 whitespace-nowrap text-turquoise sm:text-heading-2">
                   <CountUp value={stat.value} />
                 </p>
-                <p className="max-w-[11rem] text-right text-body-sm text-slate sm:max-w-none sm:text-left sm:text-body-md">
+                <p className="max-w-[11rem] text-right text-body-sm text-slate sm:max-w-none sm:text-center sm:text-body-md">
                   {stat.label}
                 </p>
               </RevealItem>
