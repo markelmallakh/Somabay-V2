@@ -327,7 +327,7 @@ export function ThingsToDoSection() {
                 {current && (
                   <span
                     aria-hidden
-                    className="absolute right-4 bottom-4 grid size-10 scale-75 place-items-center rounded-full bg-deep text-white opacity-0 transition-[opacity,scale] duration-700 ease-out-expo group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 sm:right-6 sm:bottom-6 sm:size-11"
+                    className="absolute right-4 bottom-4 grid size-10 scale-75 place-items-center rounded-full bg-white text-ink opacity-0 transition-[opacity,scale] duration-700 ease-out-expo group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 sm:right-6 sm:bottom-6 sm:size-11"
                   >
                     <Icon name="arrow-chip" strokeWidth={1.4} className="size-6" />
                   </span>
