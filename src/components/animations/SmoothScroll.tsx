@@ -2,7 +2,7 @@
 
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 
 let lenisInstance: Lenis | null = null;
@@ -45,9 +45,65 @@ export function SmoothScroll() {
     };
   }, []);
 
+  useTopOnNewPage();
   useHashLanding();
   useRefreshOnContentResize();
   return null;
+}
+
+/**
+ * Every link to another page opens it at the top. Clicking while the page is still gliding left
+ * the smooth scroller finishing its glide on the new page, so it opened part-way down. Links to a
+ * section (#hash) keep landing on that section, and the browser's back / forward buttons keep
+ * returning to where the visitor was.
+ */
+function useTopOnNewPage() {
+  const pathname = usePathname();
+  const first = useRef(true);
+  const historyMove = useRef(false);
+
+  useEffect(() => {
+    const onPop = () => {
+      historyMove.current = true;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    // The first page load keeps the browser's own position (a reload stays where it was).
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (historyMove.current) {
+      historyMove.current = false;
+      return;
+    }
+    if (window.location.hash) return;
+    const toTop = () => {
+      const lenis = getLenis();
+      // Ends any glide still running, then jumps straight to the top.
+      if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    toTop();
+    // Again once the new page has laid out (pinned sections and late images can move it).
+    const frame = requestAnimationFrame(toTop);
+    const timer = window.setTimeout(toTop, 120);
+    // Stop if the visitor starts scrolling the new page straight away.
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchstart", stop, { passive: true, once: true });
+    return () => {
+      stop();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [pathname]);
 }
 
 /**
