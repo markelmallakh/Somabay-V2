@@ -7,7 +7,7 @@ export const siteConfig = {
    * itself, its header dropdowns, drawers and other on-page interactions keep working. Set to
    * `false` to link the whole site again.
    */
-  homepageOnly: true,
+  homepageOnly: false,
   name: "Somabay",
   title: "Somabay — Life at the edge of the Red Sea",
   description:
