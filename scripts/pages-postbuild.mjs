@@ -1,6 +1,6 @@
 // After a GitHub Pages export (out/), prefix the public asset paths written as plain strings in
 // content (/images/, /videos/, /data/) with the Pages base path. Next only prefixes its own files.
-import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 
@@ -33,7 +33,7 @@ console.log(`Prefixed asset paths with ${base} in ${changed} files.`);
 // Responsive copies of every photo for the custom image loader (src/lib/pages-image-loader.ts):
 // out/_img/<width>/images/… as WebP. A width at or above the original keeps the original pixels
 // (never upscaled). The originals in public/ are untouched.
-const widths = [256, 640, 1080, 1600, 2400];
+const widths = [256, 384, 640, 828, 1080, 1280, 1600, 1920, 2400];
 const raster = /\.(webp|jpe?g|png)$/i;
 async function photos(dir) {
   const found = [];
@@ -68,3 +68,21 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 6 }, worker));
 console.log(`Wrote ${written} responsive images for ${sources.length} photos.`);
+
+// Every photo on the site is served from those resized copies, so the large originals that the
+// export copied into out/images/ are never downloaded. Leaving them out keeps the published site
+// well under GitHub Pages' 1 GB limit. Small files stay (logos, the journey map pictures and other
+// images some components show as they are), as do SVGs and anything that isn't a photo.
+const keepUnder = 400 * 1024;
+let pruned = 0;
+let prunedBytes = 0;
+for (const file of await photos(join(root, "images"))) {
+  const { size } = await stat(file);
+  if (size < keepUnder) continue;
+  await unlink(file);
+  pruned++;
+  prunedBytes += size;
+}
+console.log(
+  `Left out ${pruned} full-size originals (${Math.round(prunedBytes / 1048576)} MB) served as resized copies.`,
+);

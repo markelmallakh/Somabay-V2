@@ -93,14 +93,33 @@ export function SiteMotion() {
         if (seen.has(image) || !hydrated(image)) return;
         seen.add(image);
         const parent = image.parentElement;
-        // Skeleton: only for photos that fill their own frame and are still on their way.
+        // While a photo that fills its frame is still on its way, its frame shows the photo's own
+        // blurred preview (the tiny placeholder built for every photo), and the sharp photo fades
+        // in over it once downloaded. Photos without a preview get the shimmering skeleton.
         if (parent && image.dataset.nimg === "fill" && !image.complete) {
-          parent.setAttribute("data-skeleton", "");
+          const preview = image.style.backgroundImage;
+          if (preview.includes("data:")) {
+            parent.style.backgroundImage = preview;
+            parent.style.backgroundSize = image.style.backgroundSize || "cover";
+            parent.style.backgroundPosition = image.style.backgroundPosition || "50% 50%";
+            parent.style.backgroundRepeat = "no-repeat";
+          } else {
+            parent.setAttribute("data-skeleton", "");
+          }
           image.setAttribute("data-loading", "");
           const done = () => {
             parent.removeAttribute("data-skeleton");
             image.removeAttribute("data-loading");
             image.setAttribute("data-loaded", "");
+            // Drop the preview once the fade-in has finished.
+            if (preview.includes("data:")) {
+              window.setTimeout(() => {
+                parent.style.removeProperty("background-image");
+                parent.style.removeProperty("background-size");
+                parent.style.removeProperty("background-position");
+                parent.style.removeProperty("background-repeat");
+              }, 1000);
+            }
           };
           image.addEventListener("load", done, { once: true });
           image.addEventListener("error", done, { once: true });

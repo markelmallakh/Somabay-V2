@@ -31,8 +31,10 @@ const nextConfig: NextConfig = {
     ? {
         loader: "custom",
         loaderFile: "./src/lib/pages-image-loader.ts",
-        deviceSizes: [640, 1080, 1600, 2400],
-        imageSizes: [128, 256, 384],
+        // The same widths the post-build step writes, so every srcset step is a real file and the
+        // browser never has to fetch a much larger one than it asked for.
+        deviceSizes: [640, 828, 1080, 1280, 1600, 1920, 2400],
+        imageSizes: [256, 384],
       }
     : {
         formats: ["image/avif", "image/webp"],

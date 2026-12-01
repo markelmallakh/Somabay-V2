@@ -1,5 +1,6 @@
 "use client";
 
+import { posterSrc } from "@/lib/poster-src";
 import type { VideoAsset } from "@/types/media";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
@@ -29,7 +30,7 @@ export function FilmDialog({ film, open, onClose }: FilmDialogProps) {
           autoPlay
           playsInline
           preload="auto"
-          poster={film.poster.src}
+          poster={posterSrc(film.poster)}
           aria-label={film.label}
         >
           {film.sources.map((source) => (

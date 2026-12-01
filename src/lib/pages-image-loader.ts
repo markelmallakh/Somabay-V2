@@ -5,7 +5,7 @@
  * so a 144px card no longer downloads a 4000px original. Anything else (SVGs, other paths) is
  * served as it is.
  */
-export const PAGES_IMAGE_WIDTHS = [256, 640, 1080, 1600, 2400] as const;
+export const PAGES_IMAGE_WIDTHS = [256, 384, 640, 828, 1080, 1280, 1600, 1920, 2400] as const;
 
 const base = process.env.NEXT_PUBLIC_PAGES_BASE_PATH ?? "";
 

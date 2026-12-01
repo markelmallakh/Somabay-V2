@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
+import { posterSrc } from "@/lib/poster-src";
 import type { VideoAsset } from "@/types/media";
 import { Icon } from "@/components/ui/Icon";
 import { ResponsiveImage } from "./ResponsiveImage";
@@ -73,7 +74,7 @@ export function Video({
           "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-out-quart",
           isLoop && !hasLoaded && "opacity-0",
         )}
-        poster={isLoop ? undefined : asset.poster.src}
+        poster={isLoop ? undefined : posterSrc(asset.poster)}
         muted={isLoop || undefined}
         loop={isLoop}
         playsInline
