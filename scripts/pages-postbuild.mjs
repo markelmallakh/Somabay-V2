@@ -2,6 +2,7 @@
 // content (/images/, /videos/, /data/) with the Pages base path. Next only prefixes its own files.
 import { copyFile, mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { availableParallelism } from "node:os";
 import sharp from "sharp";
 
 const base = process.env.PAGES_BASE_PATH ?? "/Somabay";
@@ -31,9 +32,11 @@ await writeFile(join(root, ".nojekyll"), "");
 console.log(`Prefixed asset paths with ${base} in ${changed} files.`);
 
 // Responsive copies of every photo for the custom image loader (src/lib/pages-image-loader.ts):
-// out/_img/<width>/images/… as WebP. A width at or above the original keeps the original pixels
-// (never upscaled). The originals in public/ are untouched.
-const widths = [256, 384, 640, 828, 1080, 1280, 1600, 1920, 2400];
+// out/_img/<width>/images/… as AVIF at every width (about a third smaller than WebP at the same
+// look), plus WebP at a few widths for browsers without AVIF. A width at or above the original
+// keeps the original pixels (never upscaled). The originals in public/ are untouched.
+const avifWidths = [256, 384, 640, 828, 1080, 1280, 1600, 1920, 2400];
+const webpWidths = [640, 1280, 1920];
 const raster = /\.(webp|jpe?g|png)$/i;
 async function photos(dir) {
   const found = [];
@@ -49,10 +52,20 @@ let written = 0;
 const queue = [...sources];
 async function worker() {
   for (let file = queue.shift(); file; file = queue.shift()) {
-    const relative = file.slice("public".length).replace(raster, ".webp");
+    const relative = file.slice("public".length);
     const { width: original = 0 } = await sharp(file).metadata();
-    for (const width of widths) {
-      const target = join(root, "_img", String(width), relative);
+    for (const width of avifWidths) {
+      const target = join(root, "_img", String(width), relative.replace(raster, ".avif"));
+      await mkdir(dirname(target), { recursive: true });
+      // Effort 2 is as small as the slower settings for these photos and several times faster.
+      await sharp(file)
+        .resize({ width, withoutEnlargement: true })
+        .avif({ quality: 55, effort: 2 })
+        .toFile(target);
+      written++;
+    }
+    for (const width of webpWidths) {
+      const target = join(root, "_img", String(width), relative.replace(raster, ".webp"));
       await mkdir(dirname(target), { recursive: true });
       if (original && width >= original && file.endsWith(".webp")) {
         await copyFile(file, target);
@@ -66,7 +79,7 @@ async function worker() {
     }
   }
 }
-await Promise.all(Array.from({ length: 6 }, worker));
+await Promise.all(Array.from({ length: Math.max(2, availableParallelism()) }, worker));
 console.log(`Wrote ${written} responsive images for ${sources.length} photos.`);
 
 // Every photo on the site is served from those resized copies, so the large originals that the

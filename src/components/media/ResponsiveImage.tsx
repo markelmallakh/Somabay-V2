@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { preload } from "react-dom";
+import { hasPagesVariants, pagesAvifSrcSet } from "@/lib/pages-image-loader";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types/media";
 
@@ -36,10 +38,9 @@ export function ResponsiveImage({
     style: asset.position ? { objectPosition: asset.position } : undefined,
   };
 
-  if (fill) {
-    return <Image {...shared} alt={altText} fill className={cn("object-cover", className)} />;
-  }
-  return (
+  const image = fill ? (
+    <Image {...shared} alt={altText} fill className={cn("object-cover", className)} />
+  ) : (
     <Image
       {...shared}
       alt={altText}
@@ -47,5 +48,27 @@ export function ResponsiveImage({
       height={asset.height}
       className={cn("h-auto w-full", className)}
     />
+  );
+
+  // Pages build: offer the AVIF copies first (about a third smaller at the same look); the <img>
+  // keeps its WebP set for browsers without AVIF. The <picture> takes no box of its own, so the
+  // photo lays out exactly as before. A hero photo is preloaded as AVIF (React skips its own
+  // preload for photos inside a <picture>, which would otherwise fetch the WebP as well).
+  if (!hasPagesVariants(asset.src)) return image;
+  const avif = pagesAvifSrcSet(asset.src);
+  if (priority) {
+    preload(asset.src, {
+      as: "image",
+      imageSrcSet: avif,
+      imageSizes: sizes,
+      fetchPriority: "high",
+      type: "image/avif",
+    });
+  }
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={avif} sizes={sizes} />
+      {image}
+    </picture>
   );
 }

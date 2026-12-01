@@ -88,11 +88,32 @@ export function SiteMotion() {
       { rootMargin: "12% 0px 12% 0px" },
     );
 
+    // Lazy photos start downloading once they are within about two screens of view, not just as
+    // they arrive (Safari in particular waits until a photo is nearly on screen), so a section's
+    // photos are usually ready by the time it scrolls in.
+    const early = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const image = entry.target as HTMLImageElement;
+          image.loading = "eager";
+          early.unobserve(image);
+        }
+      },
+      { rootMargin: "200% 0px 200% 0px" },
+    );
+    cleanups.push(() => early.disconnect());
+
     const scanImages = () => {
       main.querySelectorAll<HTMLImageElement>("img[data-nimg]").forEach((image) => {
         if (seen.has(image) || !hydrated(image)) return;
         seen.add(image);
-        const parent = image.parentElement;
+        if (image.loading === "lazy" && !image.complete) early.observe(image);
+        // The photo's frame (a <picture> wrapper takes no box, so look past it).
+        const parent =
+          image.parentElement?.tagName === "PICTURE"
+            ? image.parentElement.parentElement
+            : image.parentElement;
         // While a photo that fills its frame is still on its way, its frame shows the photo's own
         // blurred preview (the tiny placeholder built for every photo), and the sharp photo fades
         // in over it once downloaded. Photos without a preview get the shimmering skeleton.
