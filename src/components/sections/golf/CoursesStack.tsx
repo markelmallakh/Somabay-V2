@@ -61,7 +61,9 @@ export function CoursesStack() {
                 fill
               />
             </div>
-            <div className="flex flex-col p-5 sm:p-6 md:p-10 lg:col-span-5 lg:p-12">
+            {/* Phones and tablets: the card's text, facts, hours and button centred under the photo;
+                desktop keeps them left-aligned beside it. */}
+            <div className="flex flex-col p-5 max-lg:items-center max-lg:text-center sm:p-6 md:p-10 lg:col-span-5 lg:p-12">
               <p className="text-body-xs font-semibold tracking-label text-turquoise uppercase">
                 {course.label}
               </p>
@@ -69,7 +71,7 @@ export function CoursesStack() {
                 {course.title}
               </h3>
               <p className="mt-3 text-body-sm text-slate sm:mt-4">{course.description}</p>
-              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 sm:mt-6 sm:pt-6 xl:grid-cols-3">
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 max-lg:w-full sm:mt-6 sm:pt-6 xl:grid-cols-3">
                 {course.facts.map((fact) => (
                   <div key={fact.label}>
                     <dt className="text-body-xs tracking-label text-slate uppercase">
@@ -79,11 +81,15 @@ export function CoursesStack() {
                   </div>
                 ))}
               </dl>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-5 sm:gap-y-5 sm:pt-6">
-                <ul className="flex flex-col gap-2 text-body-sm text-slate">
+              {/* Hours on the left, the button on the right, centred on one line. */}
+              <div className="mt-auto flex w-full items-center justify-between gap-4 pt-5 text-left sm:gap-6 sm:pt-6">
+                <ul className="flex min-w-0 flex-col gap-2 text-body-xs text-slate sm:text-body-sm">
                   {course.hours.map((line) => (
-                    <li key={line} className="flex items-center gap-2">
-                      <Icon name="clock-solid" className="size-4 shrink-0 text-turquoise" />
+                    <li key={line} className="flex items-start gap-2">
+                      <Icon
+                        name="clock-solid"
+                        className="mt-[0.1em] size-4 shrink-0 text-turquoise"
+                      />
                       {line}
                     </li>
                   ))}

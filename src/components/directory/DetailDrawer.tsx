@@ -59,14 +59,6 @@ export function DetailDrawer({ items, index, onClose, onNavigate }: DetailDrawer
                 dots
                 className="aspect-[4/3] md:aspect-auto md:h-[min(44svh,30rem)]"
               />
-              <button
-                type="button"
-                onClick={onClose}
-                className="wave absolute top-5 left-5 z-20 grid size-12 place-items-center rounded-full bg-white text-ink shadow-float transition-colors duration-500 hover:text-white md:hidden"
-                aria-label="Close"
-              >
-                <Icon name="close" className="size-5" />
-              </button>
             </div>
 
             <div className="flex flex-1 flex-col gap-5 p-6 md:p-10">

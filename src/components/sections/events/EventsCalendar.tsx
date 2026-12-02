@@ -8,6 +8,12 @@ import { cn } from "@/lib/utils";
 import { colorOf } from "@/lib/event-categories";
 import type { EventItem } from "@/types/content";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
+import {
+  SHEET_CLOSE,
+  SHEET_CLOSE_ICON,
+  SHEET_HANDLE,
+  SHEET_HANDLE_BAR,
+} from "@/components/ui/sheet";
 import { Icon } from "@/components/ui/Icon";
 import { easeOutExpo } from "@/components/animations/easing";
 
@@ -128,10 +134,15 @@ export function EventsCalendar({
         <button
           type="button"
           onClick={() => setSelected(null)}
-          className="wave absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-white text-ink shadow-float transition-colors duration-500 hover:text-white"
+          // Phones: the shared sheet close button; the desktop popover keeps a smaller one.
+          className={
+            phone
+              ? SHEET_CLOSE
+              : "wave absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-white text-ink shadow-float transition-colors duration-500 hover:text-white"
+          }
           aria-label="Close preview"
         >
-          <Icon name="close" className="size-4" />
+          <Icon name="close" className={SHEET_CLOSE_ICON} />
         </button>
       </div>
       <div className="flex flex-col gap-1.5 p-4">
@@ -381,10 +392,9 @@ export function EventsCalendar({
                     transition={{ duration: 0.55, ease: easeOutExpo }}
                     className="absolute inset-x-0 bottom-0 max-h-[88svh] overflow-y-auto overscroll-contain rounded-t-md bg-white pb-[env(safe-area-inset-bottom)]"
                   >
-                    <span
-                      aria-hidden
-                      className="absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-white/80 shadow-[0_1px_3px_rgb(0_0_0/0.25)]"
-                    />
+                    <span aria-hidden className={cn(SHEET_HANDLE, "pointer-events-none")}>
+                      <span className={SHEET_HANDLE_BAR} />
+                    </span>
                     {preview(selected)}
                   </m.div>
                 </m.div>

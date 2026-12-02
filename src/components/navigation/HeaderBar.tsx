@@ -498,18 +498,32 @@ export function HeaderBar({ temperature, forecast, data }: HeaderBarProps) {
                       transition={{ duration: 0.5, ease: easeOutExpo, delay: 0.1 + index * 0.04 }}
                       className="border-b border-line"
                     >
-                      <Link
-                        href={group.href}
-                        onClick={() => setPhoneTab(null)}
-                        aria-current={group.href === pathname ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-12 items-center text-body-sm font-medium tracking-[0.04em] uppercase transition-colors active:text-turquoise",
-                          group.href === pathname && "text-turquoise",
-                        )}
-                      >
-                        {group.label}
-                        {group.badge ? <NavBadge>{group.badge}</NavBadge> : null}
-                      </Link>
+                      <div className="flex items-center justify-between gap-4">
+                        <Link
+                          href={group.href}
+                          onClick={() => setPhoneTab(null)}
+                          aria-current={group.href === pathname ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-12 items-center text-body-sm font-medium tracking-[0.04em] uppercase transition-colors active:text-turquoise",
+                            group.href === pathname && "text-turquoise",
+                          )}
+                        >
+                          {group.label}
+                          {group.badge ? <NavBadge>{group.badge}</NavBadge> : null}
+                        </Link>
+                        {/* A group with sub-pages also offers its overview page as "View all". */}
+                        {group.children ? (
+                          <Link
+                            href={group.href}
+                            onClick={() => setPhoneTab(null)}
+                            aria-label={`View all: ${group.label}`}
+                            className="-mr-2 flex min-h-12 shrink-0 items-center gap-1 px-2 text-body-xs font-semibold tracking-[0.06em] text-turquoise uppercase transition-opacity active:opacity-60"
+                          >
+                            View all
+                            <Icon name="arrow-up-right" className="size-4" />
+                          </Link>
+                        ) : null}
+                      </div>
                       {group.children ? (
                         <ul className="mb-3 grid grid-cols-2 gap-x-4 border-l border-line pl-4">
                           {group.children.map((child) => (

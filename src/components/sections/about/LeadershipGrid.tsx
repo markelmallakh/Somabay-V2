@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { DragRow } from "@/components/ui/DragRow";
 import { Dialog } from "@/components/ui/Dialog";
 import { DrawerSteppers } from "@/components/ui/DrawerSteppers";
-import { Icon } from "@/components/ui/Icon";
 import { PhotoTile } from "@/components/directory/VenueTile";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
@@ -151,14 +150,6 @@ function LeaderDrawer({
                 {initials(leader.name)}
               </span>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="wave absolute top-5 right-5 z-20 grid size-12 place-items-center rounded-full bg-white text-ink shadow-[0_8px_24px_rgb(15_30_53/0.12)] transition-colors duration-500 hover:text-white md:hidden"
-              aria-label="Close"
-            >
-              <Icon name="close" className="size-5" />
-            </button>
           </div>
 
           {/* Role, name and biography. */}

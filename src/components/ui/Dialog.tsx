@@ -7,6 +7,7 @@ import { easeInOutQuart } from "@/components/animations/easing";
 
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
+import { SHEET_CLOSE, SHEET_CLOSE_ICON, SHEET_HANDLE, SHEET_HANDLE_BAR } from "./sheet";
 
 /** Brand orange and turquoise layers that lead the drawer panel in (React Bits "staggered menu"). */
 const DRAWER_LAYERS = ["#00b2ba", "#082e30"];
@@ -181,13 +182,22 @@ export function Dialog({
                   : { x: "100%", transition: { duration: 0.32, ease: easeInCubic } }
               }
             >
+              {/* Phones: the shared sheet grab bar and close button (see ui/sheet.ts). */}
               <div
                 aria-hidden
                 onPointerDown={(event) => drag.start(event)}
-                className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center md:hidden"
+                className={cn(SHEET_HANDLE, "md:hidden")}
               >
-                <span className="h-1 w-10 rounded-full bg-ink/20" />
+                <span className={SHEET_HANDLE_BAR} />
               </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className={cn(SHEET_CLOSE, "md:hidden")}
+              >
+                <Icon name="close" className={SHEET_CLOSE_ICON} />
+              </button>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain md:contents">
                 {children}
               </div>

@@ -6,7 +6,6 @@ import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Icon } from "@/components/ui/Icon";
 
 type BookingDrawerButtonProps = {
   /** The button's label, e.g. "Book a boat trip". */
@@ -42,15 +41,6 @@ export function BookingDrawerButton({
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label={title} variant="drawer">
         <div className="relative flex min-h-full flex-col p-6 sm:p-10 lg:p-12">
-          {/* Phones: the close button inside the drawer (wider screens have it outside). */}
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close"
-            className="absolute top-5 right-5 grid size-11 place-items-center rounded-md text-ink md:hidden"
-          >
-            <Icon name="close" className="size-5" />
-          </button>
           <div data-drawer-item style={{ "--i": 0 } as CSSProperties}>
             {/* Turquoise on the white drawer, even when opened from a dark section. */}
             <Eyebrow tone="light">{eyebrow}</Eyebrow>

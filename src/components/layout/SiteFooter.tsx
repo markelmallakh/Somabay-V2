@@ -147,7 +147,7 @@ export async function SiteFooter() {
           {/* Links (the same columns as before), and the contact card. */}
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
             {/* Phones: each column folds into a row that opens in place, so the footer stays short. */}
-            <nav aria-label="Footer" className="border-t border-ink/12 md:hidden">
+            <nav aria-label="Footer" className="md:hidden">
               {columns.map((column) => (
                 <details key={column.title} className="group/fold border-b border-ink/12">
                   <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
@@ -193,11 +193,13 @@ export async function SiteFooter() {
               ))}
             </nav>
 
-            {/* Contact card: the app, then the socials under a hairline. */}
-            <div className="flex flex-col items-center gap-6 rounded-card bg-sand-100 p-6 sm:items-start">
-              {/* Phones and tablets: one button that opens the right store for the device. */}
-              <AppDownloadButton className="w-fit lg:hidden" />
+            {/* Phones and tablets: one button that opens the right store for the device, on its
+                own above the socials card. */}
+            <AppDownloadButton className="mx-auto w-fit sm:mx-0 lg:hidden" />
 
+            {/* Contact card: desktop shows the app (QR and stores), then the socials under a
+                hairline; phones and tablets show the socials alone. */}
+            <div className="flex flex-col items-center gap-6 rounded-card bg-sand-100 p-6 sm:items-start">
               {/* Desktop: the title, then the QR code with the two stores beside it. */}
               <div className="hidden w-full flex-col gap-4 lg:flex">
                 <p className="font-serif text-heading-6 leading-[0.95] uppercase">
@@ -231,7 +233,7 @@ export async function SiteFooter() {
                 </div>
               </div>
 
-              <div className="flex w-full flex-col items-center gap-1.5 border-t border-ink/10 pt-6 sm:items-start">
+              <div className="flex w-full flex-col items-center gap-1.5 sm:items-start lg:border-t lg:border-ink/10 lg:pt-6">
                 <h2 className={columnTitle}>Follow the bay</h2>
                 <ul className="-ml-2.5 flex gap-1" aria-label="Somabay on social media">
                   {siteConfig.social.map((item) => (

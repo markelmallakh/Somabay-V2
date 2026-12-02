@@ -80,6 +80,8 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
   }, []);
 
   const stop = (index: number) => (last ? (index / last) * 100 : 0);
+  const compactArrow =
+    "glass grid size-10 place-items-center rounded-full border border-white/40 text-white transition-colors duration-300 active:bg-white active:text-ink";
   const glassArrow =
     "wave glass grid size-11 place-items-center rounded-md border border-white/40 text-white transition-colors duration-500 [--wave:#fff] hover:border-white hover:text-ink";
 
@@ -112,42 +114,44 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
 
         <div ref={stage} className="mt-auto flex flex-col gap-8 pt-10 sm:gap-12 sm:pt-16 lg:gap-16">
           {/* The year, rolling in letter by letter, with its story beside it. */}
-          <div className="grid items-end gap-4 sm:gap-6 lg:grid-cols-12">
-            <p
-              aria-live="polite"
-              className="font-serif text-[clamp(3.5rem,1.4rem+9.5vw,10.5rem)] leading-[0.9] lg:col-span-7"
-            >
-              <span className="sr-only">{current.year}</span>
-              {/* Odometer: each position keeps its own slot and only rolls when its character
+          <div className="grid items-end gap-4 max-lg:text-center sm:gap-6 lg:grid-cols-12">
+            <div className="flex items-end justify-center lg:col-span-7 lg:justify-start">
+              <p
+                aria-live="polite"
+                className="font-serif text-[clamp(3.5rem,1.4rem+9.5vw,10.5rem)] leading-[0.9]"
+              >
+                <span className="sr-only">{current.year}</span>
+                {/* Odometer: each position keeps its own slot and only rolls when its character
                   changes (2005 → 2007 moves the last digit alone), up going forward, down going
                   back. */}
-              <span aria-hidden className="flex whitespace-pre">
-                <AnimatePresence initial={false}>
-                  {current.year.split("").map((character, index) => (
-                    <m.span
-                      key={index}
-                      exit={{ opacity: 0, transition: { duration: 0.25 } }}
-                      className="relative inline-grid overflow-hidden pb-[0.08em]"
-                    >
-                      <AnimatePresence initial={false} custom={direction}>
-                        <m.span
-                          key={character}
-                          custom={direction}
-                          variants={roll}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                          transition={{ duration: 0.9, ease: easeOutExpo, delay: index * 0.05 }}
-                          className="col-start-1 row-start-1 inline-block"
-                        >
-                          {character}
-                        </m.span>
-                      </AnimatePresence>
-                    </m.span>
-                  ))}
-                </AnimatePresence>
-              </span>
-            </p>
+                <span aria-hidden className="flex whitespace-pre">
+                  <AnimatePresence initial={false}>
+                    {current.year.split("").map((character, index) => (
+                      <m.span
+                        key={index}
+                        exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                        className="relative inline-grid overflow-hidden pb-[0.08em]"
+                      >
+                        <AnimatePresence initial={false} custom={direction}>
+                          <m.span
+                            key={character}
+                            custom={direction}
+                            variants={roll}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{ duration: 0.9, ease: easeOutExpo, delay: index * 0.05 }}
+                            className="col-start-1 row-start-1 inline-block"
+                          >
+                            {character}
+                          </m.span>
+                        </AnimatePresence>
+                      </m.span>
+                    ))}
+                  </AnimatePresence>
+                </span>
+              </p>
+            </div>
             <div className="lg:col-span-4 lg:col-start-9 lg:pb-4">
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
@@ -272,6 +276,17 @@ export function TimelineSection({ intro, milestones, image }: TimelineSectionPro
                 <Icon name="arrow-right" className="size-5" />
               </button>
             </div>
+          </div>
+          {/* Phones and tablets: two compact arrows, centred under the timeline. */}
+          <div className="-mt-2 flex justify-center gap-3 sm:-mt-4 lg:hidden">
+            <button type="button" onClick={() => goTo(active - 1)} className={compactArrow}>
+              <span className="sr-only">Previous milestone</span>
+              <Icon name="arrow-right" className="size-4 rotate-180" />
+            </button>
+            <button type="button" onClick={() => goTo(active + 1)} className={compactArrow}>
+              <span className="sr-only">Next milestone</span>
+              <Icon name="arrow-right" className="size-4" />
+            </button>
           </div>
         </div>
       </Container>

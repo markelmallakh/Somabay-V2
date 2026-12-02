@@ -6,6 +6,12 @@ import { createPortal } from "react-dom";
 import { getLenis } from "@/components/animations/SmoothScroll";
 import { easeOutExpo } from "@/components/animations/easing";
 import { Icon } from "@/components/ui/Icon";
+import {
+  SHEET_CLOSE,
+  SHEET_CLOSE_ICON,
+  SHEET_HANDLE,
+  SHEET_HANDLE_BAR,
+} from "@/components/ui/sheet";
 
 type PhoneSheetProps = {
   open: boolean;
@@ -81,25 +87,17 @@ export function PhoneSheet({ open, onClose, label, children }: PhoneSheetProps) 
               if (info.offset.y > 90 || info.velocity.y > 500) onClose();
             }}
           >
-            {/* Grab handle. */}
-            <div
-              aria-hidden
-              onPointerDown={(event) => drag.start(event)}
-              className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center"
-            >
-              <span className="h-1 w-10 rounded-full bg-ink/15" />
+            {/* The shared sheet grab bar and close button (see ui/sheet.ts). */}
+            <div aria-hidden onPointerDown={(event) => drag.start(event)} className={SHEET_HANDLE}>
+              <span className={SHEET_HANDLE_BAR} />
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-2 right-2 grid size-11 place-items-center text-ink"
-            >
-              <Icon name="close" className="size-4" />
+            <button type="button" onClick={onClose} className={SHEET_CLOSE}>
+              <Icon name="close" className={SHEET_CLOSE_ICON} />
               <span className="sr-only">Close</span>
             </button>
             <div
               data-lenis-prevent
-              className="overflow-y-auto overscroll-contain px-gutter pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+              className="overflow-y-auto overscroll-contain px-gutter pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
             >
               {children}
             </div>
